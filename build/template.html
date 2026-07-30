@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drill Trainer</title>
+<meta name="description" content="A spaced-repetition drill trainer for timed technical assessments.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root[data-theme="paper"]{
+  --bg:#EDF1EF; --surface:#FFF; --surface2:#F5F8F6; --ink:#101A22; --soft:#56676F;
+  --rule:#C7D2CF; --go:#0E5A4C; --urge:#A63A17; --amber:#8A6A12;
+  --grid:rgba(16,26,34,.05); --shadow:0 1px 2px rgba(16,26,34,.05);
+}
+:root[data-theme="console"]{
+  --bg:#0D1315; --surface:#141D20; --surface2:#101A1C; --ink:#E2ECE8; --soft:#8598A0;
+  --rule:#26343A; --go:#3ED9AE; --urge:#FF8256; --amber:#DFB44F;
+  --grid:rgba(226,236,232,.035); --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:23px 23px;
+  transition:background-color .25s,color .25s;
+}
+.wrap{max-width:840px;margin:0 auto;padding:22px 18px 72px}
+h1{font-weight:600;font-size:27px;line-height:1.15;letter-spacing:-.022em;margin:0 0 6px}
+h2{font-weight:600;font-size:18px;margin:26px 0 10px;letter-spacing:-.012em}
+h3{font-weight:600;font-size:15px;margin:0 0 6px}
+p{margin:0 0 10px}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+.lede{color:var(--soft);margin:0 0 16px;max-width:62ch}
+.note{font-size:13.5px;color:var(--soft)}
+.hr{height:1px;background:var(--rule);border:0;margin:18px 0}
+.mono{font-family:'IBM Plex Mono',monospace}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.themebtn{font:inherit;font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--surface);border:1px solid var(--rule);border-radius:2px;color:var(--soft);padding:6px 11px;cursor:pointer;white-space:nowrap}
+.themebtn:hover{color:var(--ink);border-color:var(--soft)}
+.themebtn:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+
+/* nav */
+.nav{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin:16px 0 20px}
+.tab{font:inherit;font-size:13.5px;font-weight:500;background:none;border:0;border-bottom:2px solid transparent;
+  padding:9px 13px;cursor:pointer;color:var(--soft);margin-bottom:-1px;position:relative}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-bottom-color:var(--go)}
+.tab:focus-visible{outline:2px solid var(--go);outline-offset:-2px}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--urge);margin-left:6px;vertical-align:middle}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
+.pick{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;width:100%;text-align:left;
+  background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:3px;
+  padding:14px 16px;cursor:pointer;font:inherit;color:inherit;margin-bottom:8px;box-shadow:var(--shadow);
+  transition:border-left-color .16s,transform .16s}
+.pick:hover{border-left-color:var(--go);transform:translateX(3px)}
+.pick:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+.pick .nm{font-weight:600;display:block}
+.pick .ds{color:var(--soft);font-size:13px;display:block;margin-top:1px}
+.pick .meta{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--soft);text-align:right;white-space:nowrap;line-height:1.35}
+.pick .meta b{display:block;color:var(--ink);font-size:16px;font-weight:600}
+
+/* chronograph */
+.chrono{display:flex;align-items:center;gap:18px;background:var(--surface);border:1px solid var(--rule);
+  border-radius:3px;padding:14px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.ring{flex:0 0 auto;position:relative;width:84px;height:84px}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring .bgc{stroke:var(--rule)}
+.ring .fgc{stroke:var(--go);transition:stroke-dashoffset .25s linear,stroke .3s}
+.ring.over .fgc{stroke:var(--urge)}
+.ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .lbl b{font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.ring.over .lbl b{color:var(--urge)}
+.ring .lbl span{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--soft);letter-spacing:.07em;margin-top:3px}
+.cmeta{flex:1 1 auto;min-width:0}
+.cmeta .k{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--soft)}
+.cmeta .v{font-weight:600;font-size:15px;margin-top:2px}
+.cmeta .sub{font-size:13px;color:var(--soft);margin-top:2px}
+
+/* exam bar */
+.bar2{background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:12px 16px 10px;margin-bottom:14px;
+  position:sticky;top:0;z-index:9;box-shadow:var(--shadow)}
+.b2top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px}
+.clock{font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.clock.low{color:var(--urge)}
+.pace{font-family:'IBM Plex Mono',monospace;font-size:11.5px;text-align:right;line-height:1.4}
+.pace .lbl{color:var(--soft);display:block;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase}
+.ok{color:var(--go)} .behind{color:var(--urge)}
+.track{height:4px;background:var(--rule);border-radius:3px;overflow:hidden;position:relative}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--go);transition:width 1s linear}
+.fill.low{background:var(--urge)}
+
+/* question */
+.qmeta{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);
+  margin-bottom:9px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qtext{white-space:pre-wrap;margin:0 0 13px;font-size:15.5px}
+input[type=text]{font-family:'IBM Plex Mono',monospace;font-size:14px;padding:10px 12px;border:1px solid var(--rule);
+  border-radius:3px;background:var(--surface2);color:var(--ink);width:100%;max-width:290px}
+textarea{font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--rule);border-radius:3px;
+  background:var(--surface2);color:var(--ink);width:100%;min-height:88px;resize:vertical}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--go);outline-offset:1px}
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--rule);border-radius:3px;
+  cursor:pointer;background:var(--surface2);transition:border-color .12s}
+.opt:hover{border-color:var(--soft)}
+.opt input{margin-top:3px;accent-color:var(--go)}
+.opt .key{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--soft);border:1px solid var(--rule);
+  border-radius:2px;padding:0 5px;flex:0 0 auto;margin-top:2px}
+
+/* buttons */
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px;align-items:center}
+.btn{font:inherit;font-weight:500;font-size:14px;padding:10px 19px;border-radius:3px;border:1px solid var(--ink);
+  background:var(--ink);color:var(--bg);cursor:pointer;transition:opacity .12s}
+.btn:hover{opacity:.86}
+.btn:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--surface2);opacity:1}
+.btn.sm{padding:6px 12px;font-size:13px}
+kbd{font-family:'IBM Plex Mono',monospace;font-size:11px;border:1px solid var(--rule);border-radius:2px;
+  padding:1px 5px;color:var(--soft);background:var(--surface2)}
+
+/* verdict */
+.sol{border-left:3px solid var(--rule)}
+.sol.right{border-left-color:var(--go)} .sol.wrong{border-left-color:var(--urge)}
+.verdict{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.11em;text-transform:uppercase;margin-bottom:7px}
+.verdict.right{color:var(--go)} .verdict.wrong{color:var(--urge)} .verdict.self{color:var(--soft)}
+.ans{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--surface2);padding:10px 12px;border-radius:3px;margin:8px 0;line-height:1.6}
+.work{font-size:14px;color:var(--soft);white-space:pre-wrap;margin:0}
+.tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+  background:var(--surface2);border:1px solid var(--rule);border-radius:2px;padding:3px 8px;color:var(--soft)}
+
+/* score */
+.score{background:var(--ink);color:var(--bg);border-radius:3px;padding:19px 21px;margin-bottom:16px}
+.score .big{font-family:'IBM Plex Mono',monospace;font-size:35px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.score .cap{font-size:13px;opacity:.78;margin-top:7px}
+
+/* donuts */
+.donuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:9px;margin-bottom:6px}
+.donut{background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:13px 8px 11px;text-align:center;box-shadow:var(--shadow)}
+.donut .dw{position:relative;width:62px;height:62px;margin:0 auto 7px}
+.donut svg{transform:rotate(-90deg);display:block}
+.donut .dbg{stroke:var(--rule)} .donut .dfg{stroke:var(--go);transition:stroke-dashoffset .5s ease}
+.donut .dfg.mid{stroke:var(--amber)} .donut .dfg.low{stroke:var(--urge)}
+.donut .dv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600}
+.donut .dn{font-size:11.5px;color:var(--soft);line-height:1.3}
+
+/* bars */
+.bar{display:grid;grid-template-columns:126px 1fr 70px;gap:11px;align-items:center;margin-bottom:8px;font-size:13.5px}
+.bartrack{height:7px;background:var(--rule);border-radius:4px;overflow:hidden}
+.barfill{height:100%;background:var(--go);border-radius:4px;transition:width .5s ease}
+.barfill.mid{background:var(--amber)} .barfill.low{background:var(--urge)}
+.barval{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--soft);text-align:right}
+
+/* boxes + heatmap */
+.boxes{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:10px 0}
+.box{background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:10px 6px;text-align:center;box-shadow:var(--shadow)}
+.box b{display:block;font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:600}
+.box span{font-size:10.5px;color:var(--soft);letter-spacing:.03em}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto;padding:2px 0 6px}
+.cell{width:12px;height:12px;border-radius:2px;background:var(--rule);opacity:.45}
+.cell.l1{background:var(--go);opacity:.3} .cell.l2{background:var(--go);opacity:.55}
+.cell.l3{background:var(--go);opacity:.78} .cell.l4{background:var(--go);opacity:1}
+.legend{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--soft);font-family:'IBM Plex Mono',monospace}
+
+.banner{background:var(--surface);border:1px solid var(--urge);border-left:3px solid var(--urge);border-radius:3px;
+  padding:11px 14px;margin-bottom:14px;font-size:13.5px}
+.hidden{display:none}
+.fadein{animation:fi .22s ease}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+@media(max-width:600px){
+  h1{font-size:23px} .clock{font-size:26px}
+  .pick{grid-template-columns:1fr} .pick .meta{text-align:left}
+  .bar{grid-template-columns:96px 1fr 58px;font-size:12.5px}
+  .chrono{gap:13px;padding:12px 14px} .ring{width:70px;height:70px}
+  .boxes{gap:4px} .box{padding:7px 3px} .box b{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <p class="eyebrow">Assessment drill trainer</p>
+      <h1>Drill Trainer</h1>
+    </div>
+    <button class="themebtn" id="theme">Console</button>
+  </div>
+  <p class="lede" id="lede">Retrieval-first drilling with spaced repetition, interleaved sets and per-question pacing. Progress is saved in this browser.</p>
+  <div id="warn"></div>
+  <div class="nav" id="nav"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const BANK = __BANK__;
+
+const CATS = {
+  quant:{name:'Quantitative sprint', short:'Quant', desc:'Ratios, rates, probability, growth, mental arithmetic'},
+  logic:{name:'Deductive logic', short:'Logic', desc:'Conditionals, knights and knaves, weighing, pigeonhole'},
+  fermi:{name:'Estimation', short:'Estimation', desc:'Fermi decomposition, stated assumptions, sanity checks'},
+  algos:{name:'Algorithms on paper', short:'Algorithms', desc:'Traversal, ordering, shortest path, complexity'},
+  code:{name:'Programming sprint', short:'Programming', desc:'Problems too large to solve by hand'},
+  ml:{name:'ML and evaluation', short:'ML reasoning', desc:'Metrics, leakage, calibration, drift, RAG failure modes'}
+};
+const CK = Object.keys(CATS);
+const TECHNIQUES = __TECH__;
+const METHOD = __METHOD__;
+
+/* ---------------- storage ---------------- */
+const KEY='drill-trainer-v1', TKEY='drill-trainer-theme';
+let ST={items:{},sessions:0,days:{}}, storageOK=true;
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){ const p=JSON.parse(raw); ST={items:p.items||{},sessions:p.sessions||0,days:p.days||{}}; }
+    localStorage.setItem(KEY+':probe','1'); localStorage.removeItem(KEY+':probe');
+  }catch(e){ storageOK=false; }
+}
+function save(){ if(!storageOK) return; try{ localStorage.setItem(KEY,JSON.stringify(ST)); }catch(e){ storageOK=false; } }
+const DAY=86400000, INT=[0,DAY,3*DAY,7*DAY,21*DAY];
+const today=()=>new Date().toISOString().slice(0,10);
+function rec(id){ if(!ST.items[id]) ST.items[id]={box:0,due:0,right:0,wrong:0,times:[]}; return ST.items[id]; }
+function grade(id,ok,secs){
+  const r=rec(id);
+  if(ok===true){ r.right++; r.box=Math.min(4,r.box+1); }
+  else if(ok===false){ r.wrong++; r.box=0; }
+  else { r.box=Math.min(4,r.box+1); }
+  r.due=Date.now()+INT[r.box];
+  if(secs!=null){ r.times.push(Math.round(secs)); if(r.times.length>8) r.times.shift(); }
+  const d=today(); ST.days[d]=(ST.days[d]||0)+1;
+  save();
+}
+const dueList=()=>{ const t=Date.now(); return BANK.filter(q=>{const r=ST.items[q.id]; return r&&r.due<=t;}); };
+function catStats(c){
+  const qs=BANK.filter(q=>q.cat===c);
+  let right=0,wrong=0,rs=0,rn=0;
+  qs.forEach(q=>{ const r=ST.items[q.id]; if(!r) return;
+    right+=r.right; wrong+=r.wrong;
+    if(r.times.length){ const s=[...r.times].sort((a,b)=>a-b); rs+=s[Math.floor(s.length/2)]/q.secs; rn++; }});
+  return {total:qs.length,attempts:right+wrong,right,wrong,
+    acc:(right+wrong)?right/(right+wrong):null, pace:rn?rs/rn:null,
+    seen:qs.filter(q=>ST.items[q.id]).length};
+}
+function streak(){
+  let n=0, d=new Date();
+  if(!ST.days[today()]) d.setTime(d.getTime()-DAY);
+  for(;;){ const k=d.toISOString().slice(0,10); if(ST.days[k]){n++; d.setTime(d.getTime()-DAY);} else break; }
+  return n;
+}
+
+/* ---------------- helpers ---------------- */
+const el=(t,c,h)=>{const d=document.createElement(t); if(c)d.className=c; if(h!=null)d.innerHTML=h; return d;};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const norm=v=>String(v).trim().toLowerCase().replace(/[\s,£$%]/g,'');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const view=()=>document.getElementById('view');
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+const RC=2*Math.PI*34, DC=2*Math.PI*24;
+
+function checkAnswer(q,node){
+  if(q.type==='self') return {ok:null,given:(node.querySelector('textarea').value||'').trim()||'(no answer)'};
+  if(q.type==='mc'){ const s=node.querySelector('input[type=radio]:checked');
+    return {ok:s?(+s.value===q.a):false, given:s?q.opts[+s.value]:'(no answer)'}; }
+  const raw=(node.querySelector('input[type=text]').value||'').trim();
+  if(!raw) return {ok:false,given:'(no answer)'};
+  if(q.type==='num'){ const n=parseFloat(raw.replace(/[\s,£$%]/g,'')); return {ok:!isNaN(n)&&Math.abs(n-q.a)<=q.tol, given:raw}; }
+  const list=(q.alts&&q.alts.length)?q.alts:[q.a];
+  return {ok:list.some(x=>norm(x)===norm(raw)), given:raw};
+}
+function inputFor(q,i){
+  if(q.type==='mc') return '<div class="opts">'+q.opts.map((o,j)=>
+    '<label class="opt"><input type="radio" name="r'+i+'" value="'+j+'"><span class="key">'+(j+1)+'</span><span>'+esc(o)+'</span></label>').join('')+'</div>';
+  if(q.type==='self') return '<textarea placeholder="Your decomposition and assumptions"></textarea>';
+  return '<input type="text" placeholder="Your answer" autocomplete="off" spellcheck="false">';
+}
+function solBlock(q,res){
+  const cls=res.ok===true?'right':res.ok===false?'wrong':'self';
+  const lab=res.ok===true?'Correct':res.ok===false?'Not correct':'Self-marked';
+  return '<div class="verdict '+cls+'">'+lab+'</div>'+
+    '<div class="ans"><strong>You:</strong> '+esc(res.given)+'<br><strong>Answer:</strong> '+esc(q.disp)+'</div>'+
+    '<p class="work">'+esc(q.w)+'</p><div class="row"><span class="tag">'+esc(q.tech)+'</span></div>';
+}
+function ringSVG(){
+  return '<svg width="100%" height="100%" viewBox="0 0 80 80">'+
+    '<circle class="bgc" cx="40" cy="40" r="34" fill="none" stroke-width="5"/>'+
+    '<circle class="fgc" cx="40" cy="40" r="34" fill="none" stroke-width="5" stroke-linecap="round" '+
+    'stroke-dasharray="'+RC+'" stroke-dashoffset="'+RC+'"/></svg>';
+}
+
+/* ---------------- card drill ---------------- */
+let keyHandler=null;
+function bindKeys(fn){ unbindKeys(); keyHandler=fn; document.addEventListener('keydown',keyHandler); }
+function unbindKeys(){ if(keyHandler){document.removeEventListener('keydown',keyHandler); keyHandler=null;} }
+
+function startCards(qs,title){
+  qs=shuffle(qs); if(!qs.length){ go('drill'); return; }
+  let i=0,t0=0,tick=null;
+  function render(){
+    if(i>=qs.length) return done();
+    const q=qs[i], v=view(); v.innerHTML='';
+    const ch=el('div','chrono');
+    ch.innerHTML='<div class="ring" id="ring">'+ringSVG()+'<div class="lbl"><b id="el">0</b><span>SEC</span></div></div>'+
+      '<div class="cmeta"><div class="k">'+esc(title)+'</div>'+
+      '<div class="v">Card '+(i+1)+' of '+qs.length+'</div>'+
+      '<div class="sub">Target '+q.secs+'s &middot; '+esc(CATS[q.cat].short)+' &middot; box '+(rec(q.id).box+1)+' of 5</div></div>';
+    v.appendChild(ch);
+    const c=el('div','card fadein');
+    c.innerHTML='<div class="qmeta"><span>'+esc(CATS[q.cat].short)+'</span><span>'+
+      (q.type==='mc'?'Press 1 to '+q.opts.length+' to choose':'Press Enter to check')+'</span></div>'+
+      '<p class="qtext">'+esc(q.q)+'</p>'+inputFor(q,i);
+    v.appendChild(c);
+    const row=el('div','row');
+    const b=el('button','btn','Check answer'), endb=el('button','btn ghost sm','End session');
+    row.appendChild(b); row.appendChild(endb); v.appendChild(row);
+    const hint=el('p','note','<kbd>Enter</kbd> check &middot; <kbd>Esc</kbd> end session');
+    hint.style.marginTop='10px'; v.appendChild(hint);
+
+    t0=Date.now(); clearInterval(tick);
+    tick=setInterval(()=>{
+      const s=(Date.now()-t0)/1000, ring=document.getElementById('ring');
+      document.getElementById('el').textContent=Math.floor(s);
+      const f=Math.min(1,s/q.secs);
+      ring.querySelector('.fgc').style.strokeDashoffset=String(RC*(1-f));
+      ring.classList.toggle('over',s>q.secs);
+    },200);
+    const inp=c.querySelector('input[type=text],textarea'); if(inp) inp.focus();
+
+    bindKeys(e=>{
+      if(e.key==='Escape'){ e.preventDefault(); clearInterval(tick); done(); return; }
+      if(e.key==='Enter' && e.target.tagName!=='TEXTAREA'){ e.preventDefault(); b.click(); return; }
+      if(q.type==='mc' && /^[1-9]$/.test(e.key) && e.target.tagName!=='TEXTAREA' && e.target.tagName!=='INPUT'){
+        const n=+e.key-1, rs=c.querySelectorAll('input[type=radio]');
+        if(rs[n]){ rs[n].checked=true; }
+      }
+    });
+    endb.onclick=()=>{clearInterval(tick); done();};
+    b.onclick=()=>{
+      clearInterval(tick); unbindKeys();
+      const secs=(Date.now()-t0)/1000, res=checkAnswer(q,c);
+      grade(q.id,res.ok,secs);
+      const fast=secs<=q.secs;
+      ch.querySelector('.cmeta').innerHTML='<div class="k">'+esc(title)+'</div><div class="v">'+
+        Math.round(secs)+'s <span style="font-weight:400;color:var(--soft)">vs '+q.secs+'s target</span></div>'+
+        '<div class="sub '+(fast?'ok':'behind')+'">'+(fast?'Inside target':'Over target by '+Math.round(secs-q.secs)+'s')+'</div>';
+      c.className='card sol fadein '+(res.ok===true?'right':res.ok===false?'wrong':'');
+      c.innerHTML='<div class="qmeta"><span>'+esc(CATS[q.cat].short)+'</span><span>Box '+(rec(q.id).box+1)+' of 5</span></div>'+
+        '<p class="qtext">'+esc(q.q)+'</p>'+solBlock(q,res);
+      row.innerHTML='';
+      const nx=el('button','btn', i+1>=qs.length?'See summary':'Next card');
+      nx.onclick=()=>{i++;render();};
+      const e2=el('button','btn ghost sm','End session'); e2.onclick=()=>done();
+      row.appendChild(nx); row.appendChild(e2); nx.focus();
+      bindKeys(ev=>{ if(ev.key==='Enter'){ev.preventDefault();nx.click();}
+                     if(ev.key==='Escape'){ev.preventDefault();done();} });
+    };
+    window.scrollTo(0,0);
+  }
+  function done(){ clearInterval(tick); unbindKeys(); ST.sessions++; save(); go('progress'); }
+  render();
+}
+
+/* ---------------- exam ---------------- */
+function startExam(qs,title,mins){
+  qs=shuffle(qs); if(!qs.length){ go('exam'); return; }
+  const total=mins*60; let left=total,tick=null;
+  const v=view(); v.innerHTML='';
+  const head=el('div','bar2');
+  head.innerHTML='<div class="b2top"><div class="clock" id="cl">'+fmt(total)+'</div>'+
+    '<div class="pace"><span class="lbl">Pace</span><span id="pc"></span></div></div>'+
+    '<div class="track"><div class="fill" id="fl" style="width:100%"></div></div>';
+  v.appendChild(head);
+  const wrap=el('div');
+  qs.forEach((q,i)=>{
+    const c=el('div','card');
+    c.innerHTML='<div class="qmeta"><span>Question '+(i+1)+' of '+qs.length+'</span><span>'+esc(CATS[q.cat].short)+'</span></div>'+
+      '<p class="qtext">'+esc(q.q)+'</p>'+inputFor(q,i);
+    wrap.appendChild(c);
+  });
+  v.appendChild(wrap);
+  const row=el('div','row');
+  const fin=el('button','btn','Finish and mark'), ab=el('button','btn ghost','Abandon');
+  row.appendChild(fin); row.appendChild(ab); v.appendChild(row);
+  const answered=()=>[...wrap.children].filter(c=>{
+    const r=c.querySelector('input[type=radio]:checked'), t=c.querySelector('input[type=text],textarea');
+    return r||(t&&t.value.trim()); }).length;
+  function upd(){
+    left--; const s=Math.max(left,0);
+    document.getElementById('cl').textContent=fmt(s);
+    const frac=s/total, low=frac<=.25;
+    document.getElementById('cl').classList.toggle('low',low);
+    const fl=document.getElementById('fl'); fl.style.width=(frac*100)+'%'; fl.classList.toggle('low',low);
+    const should=Math.min(qs.length,Math.floor((total-s)/total*qs.length)+1), d=answered();
+    document.getElementById('pc').innerHTML='<span class="'+(d<should-1?'behind':'ok')+'">'+d+' done &middot; be on Q'+should+'</span>';
+    if(left<=0) mark();
+  }
+  tick=setInterval(upd,1000); upd();
+  ab.onclick=()=>{clearInterval(tick); go('exam');};
+  fin.onclick=mark;
+  function mark(){
+    clearInterval(tick);
+    const spent=total-Math.max(left,0);
+    let right=0,auto=0,self=0;
+    const v2=view(); v2.innerHTML='';
+    const sc=el('div','score'); v2.appendChild(sc);
+    qs.forEach((q,i)=>{
+      const res=checkAnswer(q,wrap.children[i]); grade(q.id,res.ok,null);
+      if(q.type==='self') self++; else { auto++; if(res.ok) right++; }
+      const c=el('div','card sol '+(res.ok===true?'right':res.ok===false?'wrong':''));
+      c.innerHTML='<div class="qmeta"><span>Question '+(i+1)+'</span><span>'+esc(CATS[q.cat].short)+'</span></div>'+
+        '<p class="qtext">'+esc(q.q)+'</p>'+solBlock(q,res);
+      v2.appendChild(c);
+    });
+    const pct=auto?Math.round(right/auto*100):0;
+    sc.innerHTML='<div class="big">'+(auto?right+'/'+auto:self+' to mark')+'</div><div class="cap">'+
+      esc(title)+' &middot; '+fmt(spent)+' of '+mins+' min used'+(self?' &middot; '+self+' self-marked':'')+(auto?' &middot; '+pct+'%':'')+'. '+
+      (auto===0?'Score the structure of your reasoning against the model working.':
+       pct>=80?'Strong. Tighten the clock next run.':
+       pct>=60?'Respectable. The gap is usually pace, not knowledge.':
+       'Rerun after reading each solution and naming the technique you missed.')+'</div>';
+    const r2=el('div','row');
+    const b1=el('button','btn','Back to exams'); b1.onclick=()=>go('exam');
+    const b2=el('button','btn ghost','See progress'); b2.onclick=()=>go('progress');
+    r2.appendChild(b1); r2.appendChild(b2); v2.appendChild(r2);
+    ST.sessions++; save(); window.scrollTo(0,0);
+  }
+  window.scrollTo(0,0);
+}
+
+/* ---------------- views ---------------- */
+function pickBtn(nm,ds,meta,sub,fn){
+  const b=el('button','pick','<span><span class="nm">'+nm+'</span><span class="ds">'+ds+'</span></span>'+
+    '<span class="meta"><b>'+meta+'</b>'+sub+'</span>');
+  b.onclick=fn; return b;
+}
+function viewDrill(){
+  const v=view(); v.innerHTML='';
+  v.appendChild(el('p','note','One card at a time. Answer before revealing, then read the technique. Every card is timed against a target and rescheduled by how you did.'));
+  v.appendChild(pickBtn('Mixed drill','Interleaved across all six categories. The one to use most.','20','cards',
+    ()=>startCards(shuffle(BANK).slice(0,20),'Mixed drill')));
+  v.appendChild(pickBtn('Weakest areas','Pulls from your two lowest-accuracy categories.','15','cards',()=>{
+    const rk=CK.map(c=>({c,s:catStats(c)})).filter(x=>x.s.attempts>0).sort((a,b)=>a.s.acc-b.s.acc);
+    const pool=rk.length?BANK.filter(q=>rk.slice(0,2).some(x=>x.c===q.cat)):BANK;
+    startCards(shuffle(pool).slice(0,15),'Weakest areas');
+  }));
+  v.appendChild(el('h2',null,'Single category'));
+  v.appendChild(el('p','note','Blocked practice. Useful when meeting a method for the first time, weaker than mixed drilling once you know it.'));
+  CK.forEach(c=>{
+    const qs=BANK.filter(q=>q.cat===c), s=catStats(c);
+    v.appendChild(pickBtn(CATS[c].name,CATS[c].desc,qs.length,s.attempts?Math.round(s.acc*100)+'% so far':'not started',
+      ()=>startCards(qs,CATS[c].name)));
+  });
+}
+function viewExam(){
+  const v=view(); v.innerHTML='';
+  v.appendChild(el('p','note','One clock, every question visible, no feedback until the end. This mode trains triage and pacing. Run it cold: no notes, no calculator.'));
+  const S=[
+    ['Full simulation','Mixed across all categories, matching the reported shape.','24 min','18 questions',()=>startExam(shuffle(BANK).slice(0,18),'Full simulation',24)],
+    ['Quantitative sprint','Ten questions, deliberately tighter than the real pace.','10 min','10 questions',()=>startExam(shuffle(BANK.filter(q=>q.cat==='quant')).slice(0,10),'Quantitative sprint',10)],
+    ['Logic set','Conditionals, weighing, pigeonhole, puzzles.','18 min','8 questions',()=>startExam(shuffle(BANK.filter(q=>q.cat==='logic')).slice(0,8),'Logic set',18)],
+    ['Algorithms set','Traversal, ordering, shortest path, complexity.','20 min','10 questions',()=>startExam(shuffle(BANK.filter(q=>q.cat==='algos')).slice(0,10),'Algorithms set',20)],
+    ['Programming sprint','Write and run real code. Self-marked against exact answers.','30 min','4 problems',()=>startExam(shuffle(BANK.filter(q=>q.cat==='code')).slice(0,4),'Programming sprint',30)],
+    ['Estimation set','Fermi decomposition under a clock.','12 min','3 questions',()=>startExam(shuffle(BANK.filter(q=>q.cat==='fermi')).slice(0,3),'Estimation set',12)],
+    ['ML reasoning set','Role-specific: metrics, leakage, calibration, drift.','15 min','10 questions',()=>startExam(shuffle(BANK.filter(q=>q.cat==='ml')).slice(0,10),'ML reasoning set',15)]
+  ];
+  S.forEach(a=>v.appendChild(pickBtn(a[0],a[1],a[2],a[3],a[4])));
+}
+function viewReview(){
+  const v=view(); v.innerHTML='';
+  const due=dueList(), boxes=[0,0,0,0,0];
+  BANK.forEach(q=>{const r=ST.items[q.id]; if(r) boxes[r.box]++;});
+  const unseen=BANK.filter(q=>!ST.items[q.id]);
+  v.appendChild(el('p','note','Every question sits in one of five boxes. A correct answer moves it up and pushes it further into the future; a miss sends it back to box one. Reviewing exactly as recall begins to fade is what makes it stick.'));
+  const bx=el('div','boxes');
+  ['Now','1 day','3 days','7 days','21 days'].forEach((l,i)=>bx.appendChild(el('div','box','<b>'+boxes[i]+'</b><span>'+l+'</span>')));
+  v.appendChild(bx);
+  v.appendChild(el('div','hr'));
+  if(due.length) v.appendChild(pickBtn('Review due cards','Everything the schedule says you are about to forget.',due.length,'due now',()=>startCards(due,'Review')));
+  else v.appendChild(el('div','card','<h3>Nothing due</h3><p class="note" style="margin:0">Either you have cleared the schedule, or you have not started. Run a mixed drill to put cards into the system.</p>'));
+  if(unseen.length) v.appendChild(pickBtn('Unattempted cards','Questions you have never seen.',unseen.length,'remaining',()=>startCards(unseen,'New cards')));
+}
+function viewTech(){
+  const v=view(); v.innerHTML='';
+  v.appendChild(el('h2',null,'How to revise this material'));
+  v.appendChild(el('p','note','The methods this trainer is built around. Worth reading once before you start drilling.'));
+  METHOD.forEach(m=>v.appendChild(el('div','card','<h3>'+esc(m[0])+'</h3><p class="note" style="margin:0">'+esc(m[1])+'</p>')));
+  CK.forEach(c=>{
+    v.appendChild(el('h2',null,CATS[c].name));
+    TECHNIQUES[c].forEach(t=>v.appendChild(el('div','card','<h3>'+esc(t[0])+'</h3><p class="note" style="margin:0">'+esc(t[1])+'</p>')));
+  });
+}
+function donut(pct,label,has){
+  const cls=!has?'':pct>=80?'':pct>=60?'mid':'low';
+  const off=DC*(1-(has?pct/100:0));
+  return '<div class="donut"><div class="dw"><svg width="100%" height="100%" viewBox="0 0 60 60">'+
+    '<circle class="dbg" cx="30" cy="30" r="24" fill="none" stroke-width="5"/>'+
+    '<circle class="dfg '+cls+'" cx="30" cy="30" r="24" fill="none" stroke-width="5" stroke-linecap="round" '+
+    'stroke-dasharray="'+DC+'" stroke-dashoffset="'+off+'"/></svg>'+
+    '<div class="dv">'+(has?pct+'%':'--')+'</div></div><div class="dn">'+esc(label)+'</div></div>';
+}
+function viewProgress(){
+  const v=view(); v.innerHTML='';
+  let att=0,rt=0; CK.forEach(c=>{const s=catStats(c); att+=s.attempts; rt+=s.right;});
+  const sk=streak();
+  const sc=el('div','score');
+  const sess = ST.sessions===1?' across 1 completed session':ST.sessions>1?' across '+ST.sessions+' completed sessions':'';
+  sc.innerHTML='<div class="big">'+(att?Math.round(rt/att*100)+'%':'0%')+'</div><div class="cap">'+
+    (att?att+' answers graded'+sess:'No answers graded yet')+(sk?' &middot; '+sk+'-day streak':'')+
+    (storageOK?'. Saved in this browser.':'. Storage unavailable, so this session only.')+'</div>';
+  v.appendChild(sc);
+
+  v.appendChild(el('h2',null,'Accuracy by category'));
+  const dg=el('div','donuts');
+  dg.innerHTML=CK.map(c=>{const s=catStats(c); return donut(s.acc==null?0:Math.round(s.acc*100),CATS[c].short,s.attempts>0);}).join('');
+  v.appendChild(dg);
+
+  v.appendChild(el('h2',null,'Pace against target'));
+  v.appendChild(el('p','note','Under 100% means you are answering faster than the target. Aim to sit below 100 everywhere before your assessment.'));
+  let any=false;
+  CK.forEach(c=>{
+    const s=catStats(c); if(s.pace==null) return; any=true;
+    const pc=Math.round(s.pace*100), w=Math.min(100,pc/2), cls=pc<=100?'':pc<=140?'mid':'low';
+    const b=el('div','bar');
+    b.innerHTML='<span>'+CATS[c].short+'</span><span class="bartrack"><span class="barfill '+cls+'" style="width:'+w+'%"></span></span><span class="barval">'+pc+'%</span>';
+    v.appendChild(b);
+  });
+  if(!any) v.appendChild(el('p','note','No timing data yet. Run a card drill, since exam mode does not time individual questions.'));
+
+  v.appendChild(el('h2',null,'Activity'));
+  const heat=el('div','heat');
+  const start=new Date(); start.setHours(0,0,0,0); start.setTime(start.getTime()-83*DAY);
+  for(let i=0;i<84;i++){
+    const d=new Date(start.getTime()+i*DAY), k=d.toISOString().slice(0,10), n=ST.days[k]||0;
+    const lvl=n===0?'':n<5?'l1':n<12?'l2':n<25?'l3':'l4';
+    const cell=el('div','cell '+lvl); cell.title=k+': '+n+' answers';
+    heat.appendChild(cell);
+  }
+  v.appendChild(heat);
+  v.appendChild(el('div','legend','<span>less</span><span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span><span>more</span>'));
+
+  const weak=CK.map(c=>({c,s:catStats(c)})).filter(x=>x.s.attempts>=3).sort((a,b)=>a.s.acc-b.s.acc)[0];
+  v.appendChild(el('div','hr'));
+  v.appendChild(el('div','card','<h3>What to do next</h3><p class="note" style="margin:0">'+
+    (att<10?'Run a mixed drill of 20 cards to get a baseline across all six categories.':
+     weak?'Your weakest area is '+esc(CATS[weak.c].name.toLowerCase())+' at '+Math.round(weak.s.acc*100)+'%. Read its techniques, then run the weakest-areas drill, then a full exam simulation cold.':
+     'Keep alternating mixed drills with exam simulations, and clear the review queue whenever cards fall due.')+'</p>'));
+  const r=el('div','row'), rs=el('button','btn ghost sm','Reset all progress');
+  rs.onclick=()=>{ if(confirm('Delete all progress and scheduling? This cannot be undone.')){ ST={items:{},sessions:0,days:{}}; save(); go('progress'); } };
+  r.appendChild(rs); v.appendChild(r);
+}
+
+const VIEWS={drill:['Drill',viewDrill],exam:['Exam',viewExam],review:['Review',viewReview],tech:['Techniques',viewTech],progress:['Progress',viewProgress]};
+function go(k){
+  unbindKeys();
+  [...document.getElementById('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  VIEWS[k][1](); window.scrollTo(0,0);
+  refreshDue();
+}
+function refreshDue(){
+  const n=dueList().length;
+  const tab=[...document.getElementById('nav').children].find(b=>b.dataset.k==='review');
+  if(tab) tab.innerHTML='Review'+(n?'<span class="dot" title="'+n+' due"></span>':'');
+  const lede=document.getElementById('lede');
+  lede.textContent = n
+    ? n+' card'+(n===1?'':'s')+' due for review. Retrieval-first drilling with spaced repetition, interleaved sets and per-question pacing.'
+    : 'Retrieval-first drilling with spaced repetition, interleaved sets and per-question pacing. Progress is saved in this browser.';
+}
+
+/* theme */
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('theme').textContent = t==='paper'?'Console':'Paper';
+  try{ localStorage.setItem(TKEY,t); }catch(e){}
+}
+document.getElementById('theme').onclick=()=>
+  setTheme(document.documentElement.getAttribute('data-theme')==='paper'?'console':'paper');
+
+/* boot */
+load();
+let t0='paper';
+try{ t0=localStorage.getItem(TKEY)||(matchMedia('(prefers-color-scheme: dark)').matches?'console':'paper'); }catch(e){}
+setTheme(t0);
+const nav=document.getElementById('nav');
+Object.keys(VIEWS).forEach(k=>{
+  const b=el('button','tab',VIEWS[k][0]); b.dataset.k=k; b.onclick=()=>go(k); nav.appendChild(b);
+});
+if(!storageOK){
+  document.getElementById('warn').innerHTML='<div class="banner"><strong>Progress will not be saved.</strong> '+
+    'This browser is blocking local storage, which usually means private browsing mode. Everything still works, but your results reset when you close the tab.</div>';
+}
+go('drill');
+})();
+</script>
+</body>
+</html>
