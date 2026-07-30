@@ -1,0 +1,15 @@
+# generated during build
+build/bank_part1.json
+build/bank_part2.json
+
+# test artefacts
+test/screenshots/
+node_modules/
+package-lock.json
+
+# editors and OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+__pycache__/
