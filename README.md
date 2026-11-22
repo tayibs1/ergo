@@ -41,7 +41,3 @@ Open `index.html` in a browser (no build needed, `bank.js` is committed), or ser
 ## Roadmap
 
 See [ROADMAP.md](ROADMAP.md).
-
-## History
-
-This project started as *Bending Spoons Drill Trainer*. The original single-page app is preserved at the git tag `v0-drill-trainer`.
