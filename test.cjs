@@ -80,4 +80,12 @@ const all = allProblems(BANK);
 assert.strictEqual(new Set(all.map(p => p.num)).size, all.length, 'problem numbers must be unique');
 all.forEach(p => { const g = p.gen(1); assert.ok(g.prompt && g.solution.length && g.technique && g.check, `#${p.num} incomplete`); });
 
+// Reasoning feedback.
+const { feedback } = require('./feedback.js');
+assert.strictEqual(feedback('two thirds'), null, 'too short to grade');
+const good = feedback('We are given 3 doors and asked for the chance switching wins. Using conditioning: my first pick is right 1 out of 3, so switching wins 1 minus 1/3. So the answer is 2/3. Sanity check: it is between 0 and 1 and bigger than a half, which makes sense.', { prompt: 'Three doors 3', technique: 'Ask what the host action tells you' });
+assert.strictEqual(good.score, good.total, 'well-structured answer passes every check: ' + JSON.stringify(good.checks.filter(c => !c.ok)));
+const shaky = feedback('um I think it is a half, actually wait, no, actually maybe two thirds, um, or maybe a half');
+assert.ok(!shaky.checks.find(c => c.key === 'steady').ok && !shaky.checks.find(c => c.key === 'concise').ok && shaky.score <= 2, 'flip-flopping and fillers are flagged');
+
 console.log(`OK: ${checks} generated problems verified across ${TEMPLATES.length} templates; ${graded}/${BANK.length} bank answers graded correctly (${BANK.length - graded} self-marked); ${all.length} problems in total.`);

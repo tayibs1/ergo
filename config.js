@@ -1,0 +1,6 @@
+// Supabase project for accounts. Both values are public by design: row-level security in supabase/schema.sql protects the data.
+// Leave empty to run Ergo without accounts (progress stays in the browser).
+var ERGO_CONFIG = {
+  supabaseUrl: '',
+  supabaseAnonKey: '',
+};

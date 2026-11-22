@@ -3,94 +3,184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deduce</title>
-<meta name="description" content="LeetCode for reasoning: generated probability and logic problems, verified answers, commit before you see the solution.">
+<title>Ergo</title>
+<meta name="description" content="LeetCode for reasoning. Probability, logic and puzzle problems with verified answers. Commit, then see the solution.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111'/><g fill='%23fff'><circle cx='16' cy='10' r='3'/><circle cx='9.5' cy='21' r='3'/><circle cx='22.5' cy='21' r='3'/></g></svg>">
 <style>
-  :root { --bg:#f7f8fa; --card:#fff; --text:#262626; --muted:#8a8a8a; --line:#ececec; --row:#f7f8fa;
-    --easy:#00a3a3; --med:#e0a100; --hard:#e5484d; --ok:#2db55d; --accent:#262626; --focus:#2563eb; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1a1a1a; --card:#262626; --text:#eaeaea; --muted:#9a9a9a;
-    --line:#333; --row:#2d2d2d; --accent:#eaeaea; --focus:#60a5fa; } }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-  header { background:var(--card); border-bottom:1px solid var(--line); }
-  header .in, main { max-width:1000px; margin:0 auto; padding:0 16px; }
-  header .in { display:flex; align-items:center; gap:24px; height:52px; }
-  .logo { font-weight:700; font-size:18px; text-decoration:none; color:var(--text); }
-  nav a { color:var(--muted); text-decoration:none; margin-right:18px; padding:14px 0; }
-  nav a.on { color:var(--text); border-bottom:2px solid var(--text); }
-  main { padding-top:24px; padding-bottom:48px; }
-  .card { background:var(--card); border-radius:10px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,.05); margin-bottom:16px; }
-  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
-  .bar .sp { flex:1; }
-  input, select, button { font:inherit; color:inherit; }
-  input[type=search], select, .ans { background:var(--row); border:1px solid var(--line); border-radius:8px; padding:7px 10px; }
-  button { border:0; border-radius:8px; padding:8px 14px; cursor:pointer; background:var(--row); }
-  button.pri { background:var(--accent); color:var(--card); font-weight:600; }
-  button:disabled { opacity:.5; cursor:default; }
-  :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
-  table { width:100%; border-collapse:collapse; }
-  .list tr:nth-child(even) td { background:var(--row); }
-  .list td, .list th { padding:10px 8px; text-align:left; }
-  .list th { color:var(--muted); font-weight:500; font-size:13px; border-bottom:1px solid var(--line); }
-  .list a { color:var(--text); text-decoration:none; font-weight:500; }
-  .list a:hover { color:var(--focus); }
+  :root { --bg:#fff; --text:#111; --muted:#6b6b6b; --line:#ebebeb; --soft:#f5f5f4; --accent:#111; --on-accent:#fff;
+    --easy:#1a7f64; --med:#b26b00; --hard:#c4352f; --ok:#1a7f64; --bad:#c4352f; --focus:#2f6fde; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111; --text:#ececec; --muted:#9a9a9a; --line:#262626; --soft:#1b1b1b;
+    --accent:#ececec; --on-accent:#111; --easy:#4cc3a0; --med:#e3a33b; --hard:#f07068; --ok:#4cc3a0; --bad:#f07068; --focus:#7aa7ff; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  header { border-bottom:1px solid var(--line); }
+  .wrap { max-width:820px; margin:0 auto; padding:0 20px; }
+  header .wrap { display:flex; align-items:center; gap:28px; height:60px; }
+  .logo { display:flex; align-items:center; gap:8px; font-weight:650; font-size:19px; letter-spacing:-.01em; text-decoration:none; }
+  .logo span { font-size:22px; line-height:1; }
+  nav { display:flex; gap:22px; flex:1; }
+  nav a, .acct { text-decoration:none; color:var(--muted); font-size:15px; }
+  nav a.on, nav a:hover, .acct:hover { color:var(--text); }
+  main.wrap { padding-top:44px; padding-bottom:80px; }
+  h1 { font-size:26px; line-height:1.25; letter-spacing:-.015em; margin:0 0 10px; font-weight:650; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; margin:32px 0 10px; }
+  .muted { color:var(--muted); } .small { font-size:14px; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:14px; color:var(--muted); margin-bottom:28px; }
   .Easy { color:var(--easy); } .Medium { color:var(--med); } .Hard { color:var(--hard); }
-  .muted { color:var(--muted); font-size:13px; }
-  .tag { display:inline-block; background:var(--row); border-radius:12px; padding:1px 10px; font-size:13px; margin-right:6px; }
-  .data { width:auto; margin:12px 0; }
-  .data td, .data th { border:1px solid var(--line); padding:6px 12px; text-align:center; }
-  .data th:first-child, .data td:first-child { text-align:left; }
-  .answer { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
-  .ans { width:200px; }
-  .verdict { font-size:20px; font-weight:700; margin:0 0 8px; }
-  .good { color:var(--ok); } .bad { color:var(--hard); }
-  .timer { font-variant-numeric:tabular-nums; }
-  .stats { display:flex; gap:32px; flex-wrap:wrap; }
-  .stats b { display:block; font-size:24px; }
-  ol { padding-left:20px; }
+  .prompt { white-space:pre-wrap; font-size:17px; }
+  input, select, textarea, button { font:inherit; color:inherit; }
+  input[type=search], input[type=email], input[type=password], .ans, select, textarea {
+    background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:100%; }
+  select { width:auto; padding-right:28px; }
+  textarea { resize:vertical; min-height:110px; line-height:1.5; }
+  button { border:1px solid var(--line); background:var(--bg); border-radius:10px; padding:10px 16px; cursor:pointer; }
+  button:hover { background:var(--soft); }
+  button.pri { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; }
+  button.pri:hover { opacity:.88; }
+  button:disabled { opacity:.45; cursor:default; }
+  :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .grow { flex:1; }
+  .stack > * + * { margin-top:14px; }
+  /* list */
+  .filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .filters input { flex:1; min-width:180px; }
+  .plist { list-style:none; padding:0; margin:0; }
+  .plist li a { display:grid; grid-template-columns:20px 1fr auto; gap:12px; align-items:baseline; padding:14px 4px; border-bottom:1px solid var(--line); text-decoration:none; }
+  .plist li a:hover .t { text-decoration:underline; text-underline-offset:3px; }
+  .plist .topic { display:block; font-size:13px; color:var(--muted); }
+  .plist .d { font-size:14px; }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .dot.solved { background:var(--ok); } .dot.tried { background:var(--med); } .dot.new { border:1px solid var(--line); }
+  /* data table and options */
   .scroll { overflow-x:auto; }
-  .prompt { white-space:pre-wrap; }
-  .opts { border:0; padding:0; margin:12px 0 0; display:grid; gap:6px; }
-  .opts label { display:flex; gap:10px; align-items:flex-start; background:var(--row); border-radius:8px; padding:8px 12px; cursor:pointer; }
-  textarea { width:100%; font:inherit; color:inherit; background:var(--row); border:1px solid var(--line); border-radius:8px; padding:8px; }
+  .data { border-collapse:collapse; margin:16px 0; font-variant-numeric:tabular-nums; }
+  .data td, .data th { border-bottom:1px solid var(--line); padding:8px 14px; text-align:right; }
+  .data th { font-weight:600; font-size:14px; white-space:nowrap; } .data td:first-child, .data th:first-child { text-align:left; padding-left:0; }
+  fieldset { border:0; padding:0; margin:0; }
+  .opts { display:grid; gap:8px; }
+  .opts label { display:flex; gap:12px; align-items:flex-start; border:1px solid var(--line); border-radius:10px; padding:11px 14px; cursor:pointer; }
+  .opts label:has(input:checked) { border-color:var(--text); }
+  .lbl { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:6px; font-weight:600; font-size:15px; }
+  .rec { display:inline-flex; align-items:center; gap:8px; }
+  .rec .live { width:9px; height:9px; border-radius:50%; background:var(--muted); }
+  .rec.on { border-color:var(--bad); color:var(--bad); } .rec.on .live { background:var(--bad); animation:pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  @media (prefers-reduced-motion: reduce) { .rec.on .live { animation:none; } }
+  /* result */
+  .panel { border:1px solid var(--line); border-radius:14px; padding:22px; margin-top:28px; }
+  .verdict { font-size:22px; font-weight:650; margin:0 0 4px; }
+  .good { color:var(--ok); } .bad { color:var(--bad); }
+  .checks { list-style:none; padding:0; margin:0; }
+  .checks li { padding:8px 0; border-bottom:1px solid var(--line); }
+  .checks li:last-child { border-bottom:0; }
+  .checks .tip { display:block; color:var(--muted); font-size:14px; margin-left:26px; }
+  .mark { display:inline-block; width:20px; font-weight:700; }
+  ol.sol { padding-left:20px; margin:0; } ol.sol li + li { margin-top:6px; }
+  .stats { display:flex; gap:40px; flex-wrap:wrap; margin-bottom:28px; }
+  .stats b { display:block; font-size:28px; font-weight:650; letter-spacing:-.02em; }
+  table.log { width:100%; border-collapse:collapse; font-size:14px; }
+  table.log td, table.log th { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+  table.log th { color:var(--muted); font-weight:500; }
+  .note { background:var(--soft); border-radius:10px; padding:12px 14px; font-size:14px; }
+  .timer { font-variant-numeric:tabular-nums; }
+  @media (max-width:600px) { main.wrap { padding-top:28px; } h1 { font-size:22px; } .hide-sm { display:none; } }
 </style>
 </head>
 <body>
-<header><div class="in">
-  <a class="logo" href="#/">Deduce</a>
-  <nav><a href="#/" id="nav-list">Problems</a><a href="#/log" id="nav-log">Log</a></nav>
+<header><div class="wrap">
+  <a class="logo" href="#/"><span aria-hidden="true">∴</span> Ergo</a>
+  <nav><a href="#/" id="nav-list">Problems</a><a href="#/log" id="nav-log">Progress</a></nav>
+  <a class="acct" href="#/account" id="acct">Sign in</a>
 </div></header>
-<main id="app"></main>
+<main class="wrap" id="app"><p class="muted">Loading…</p></main>
+<script src="config.js"></script>
 <script src="bank.js"></script>
 <script src="gen.js"></script>
+<script src="feedback.js"></script>
 <script>
-const PROBLEMS = Deduce.allProblems(typeof BANK === "undefined" ? [] : BANK);
-const KEY = 'deduce.log.v1';
+const PROBLEMS = Ergo.allProblems(typeof BANK === 'undefined' ? [] : BANK);
+const { feedback } = ErgoFeedback;
+const CFG = typeof ERGO_CONFIG === 'undefined' ? {} : ERGO_CONFIG;
+let ACCOUNTS = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+const KEY = 'ergo.log.v1', OLD_KEY = 'deduce.log.v1';
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const newSeed = () => 1 + Math.floor(Math.random() * 1e9);
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const byNum = n => PROBLEMS.find(t => t.num === n);
+const byId = id => PROBLEMS.find(t => t.id === id);
 
-// Storage can be blocked (private mode, file://): fall back to an in-memory log for this tab.
-let memLog = [];
-function readLog() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return memLog; } }
-function writeLog(log) { memLog = log; try { localStorage.setItem(KEY, JSON.stringify(log)); } catch {} }
+// ---------- Storage: browser for guests, Supabase when signed in ----------
+let LOG = [], db = null, user = null, memLocal = [];
+const local = {
+  read() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY) || '[]');
+      return raw.map(e => (e.pid ? e : { ...e, pid: e.id, id: uuid() })); // entries saved before accounts used id for the problem
+    } catch { return memLocal; }
+  },
+  write(log) { memLocal = log; try { localStorage.setItem(KEY, JSON.stringify(log)); localStorage.removeItem(OLD_KEY); } catch {} },
+};
+const toRow = e => ({ id: e.id, at: e.at, problem_id: e.pid, seed: e.seed, input: e.input, answer: e.answer, correct: e.correct, secs: e.secs, reasoning: e.reasoning || '' });
+const fromRow = r => ({ id: r.id, at: r.at, pid: r.problem_id, seed: Number(r.seed), input: r.input, answer: r.answer, correct: r.correct, secs: r.secs, reasoning: r.reasoning });
 
-function statsFor(id, log) {
-  const a = log.filter(e => e.id === id);
+async function loadLog() {
+  if (!user) { LOG = local.read(); return; }
+  const pending = local.read(); // guest attempts, or saves that failed earlier: move them into the account
+  if (pending.length) {
+    const { error } = await db.from('attempts').upsert(pending.map(toRow));
+    if (!error) local.write([]);
+  }
+  // shortcut: one query for the whole history; paginate past ~1000 attempts per user
+  const { data, error } = await db.from('attempts').select('*').order('at').limit(5000);
+  LOG = error ? local.read() : data.map(fromRow);
+  if (error) toast('Could not load your account progress. Showing this browser only.');
+}
+async function saveAttempt(e) {
+  LOG.push(e);
+  if (!user) return local.write(LOG);
+  const { error } = await db.from('attempts').insert(toRow(e));
+  if (error) { local.write([...local.read(), e]); toast('Saved in this browser. It will sync to your account next time.'); }
+}
+async function updateAttempt(id, patch) {
+  LOG = LOG.map(e => (e.id === id ? { ...e, ...patch } : e));
+  if (!user) return local.write(LOG);
+  const { error } = await db.from('attempts').update(patch).eq('id', id);
+  if (error) toast('Could not save that change to your account.');
+}
+async function clearLog() {
+  if (user) { const { error } = await db.from('attempts').delete().eq('user_id', user.id); if (error) return toast('Could not clear your account history.'); }
+  else local.write([]);
+  LOG = [];
+}
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'note'; t.setAttribute('role', 'status'); t.textContent = msg;
+  t.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:90vw;box-shadow:0 4px 20px rgba(0,0,0,.12)';
+  document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
+}
+
+function statsFor(pid) {
+  const a = LOG.filter(e => e.pid === pid);
   const c = a.filter(e => e.correct).length;
   return { attempts: a.length, correct: c, status: c ? 'solved' : a.length ? 'tried' : 'new' };
 }
 
+// ---------- Router ----------
 const filters = { q: '', diff: '', topic: '', status: '' };
-let timer = null;
+let timer = null, stopVoice = () => {};
 
 function render() {
-  clearInterval(timer);
+  clearInterval(timer); stopVoice();
   const h = location.hash || '#/';
-  document.getElementById('nav-list').className = h.startsWith('#/log') ? '' : 'on';
+  document.getElementById('nav-list').className = h === '#/' || h.startsWith('#/p/') ? 'on' : '';
   document.getElementById('nav-log').className = h.startsWith('#/log') ? 'on' : '';
+  const acct = document.getElementById('acct');
+  acct.textContent = user ? 'Account' : 'Sign in';
+  acct.hidden = !ACCOUNTS;
   const m = h.match(/^#\/p\/(\d+)(?:\/(\d+))?$/);
   if (m) {
     const t = byNum(+m[1]);
@@ -100,126 +190,226 @@ function render() {
     return problem(t, +m[2]);
   }
   if (h.startsWith('#/log')) return logView();
+  if (h.startsWith('#/account')) return accountView();
   listView();
 }
 
 function listView() {
-  const log = readLog();
   const topics = [...new Set(PROBLEMS.map(t => t.topic))];
-  const solved = PROBLEMS.filter(t => statsFor(t.id, log).status === 'solved').length;
-  const opt = (name, vals, label) => `<select aria-label="${label}" data-f="${name}"><option value="">${label}</option>${vals.map(v => `<option${filters[name] === v ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
-  app.innerHTML = `<div class="card">
-    <div class="bar">
-      <input type="search" placeholder="Search problems" aria-label="Search problems" data-f="q" value="${esc(filters.q)}">
-      ${opt('diff', ['Easy', 'Medium', 'Hard'], 'Difficulty')}
-      ${opt('topic', topics, 'Topic')}
-      ${opt('status', ['new', 'tried', 'solved'], 'Status')}
-      <span class="sp"></span>
-      <span class="muted">${solved}/${PROBLEMS.length} solved</span>
-      <button id="rand" title="Random problem">Pick one</button>
+  const solved = PROBLEMS.filter(t => statsFor(t.id).status === 'solved').length;
+  const opt = (name, vals, label) => `<select aria-label="${label}" data-f="${name}"><option value="">${label}</option>${vals.map(v => `<option value="${v}"${filters[name] === v ? ' selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`).join('')}</select>`;
+  app.innerHTML = `
+    <h1>Problems</h1>
+    <p class="muted" style="margin:0 0 28px">${solved} of ${PROBLEMS.length} solved${user ? '' : ACCOUNTS ? ' · <a href="#/account">Sign in</a> to keep your progress on any device' : ''}</p>
+    <div class="filters">
+      <input type="search" placeholder="Search" aria-label="Search problems" data-f="q" value="${esc(filters.q)}">
+      ${opt('diff', ['Easy', 'Medium', 'Hard'], 'Difficulty')}${opt('topic', topics, 'Topic')}${opt('status', ['new', 'tried', 'solved'], 'Status')}
+      <button id="rand">Random</button>
     </div>
-    <div class="scroll"><table class="list"><thead><tr><th>Status</th><th>Title</th><th>Topic</th><th>Your acceptance</th><th>Difficulty</th></tr></thead><tbody id="rows"></tbody></table></div>
-    <p class="muted">Problems 1–7 are generated: every open gives a new variant with a verified answer, so you learn the method, not the number. The rest are a fixed bank whose answers are recomputed at build time.</p>
-  </div>`;
+    <ul class="plist" id="rows"></ul>
+    <p class="muted small" style="margin-top:24px">Problems 1–7 are generated, so each attempt gets new numbers. Every computable answer is verified in code.</p>`;
   const draw = () => {
     const rows = PROBLEMS.filter(t => {
-      const st = statsFor(t.id, log);
-      return (!filters.q || `${t.num}. ${t.title} ${t.topic}`.toLowerCase().includes(filters.q.toLowerCase()))
+      const st = statsFor(t.id);
+      return (!filters.q || `${t.num} ${t.title} ${t.topic}`.toLowerCase().includes(filters.q.toLowerCase()))
         && (!filters.diff || t.diff === filters.diff) && (!filters.topic || t.topic === filters.topic)
         && (!filters.status || st.status === filters.status);
     });
     document.getElementById('rows').innerHTML = rows.map(t => {
-      const st = statsFor(t.id, log);
-      const icon = { solved: '<span class="good" title="Solved">✓</span>', tried: '<span class="Medium" title="Attempted">○</span>', new: '' }[st.status];
-      const acc = st.attempts ? `${Math.round(100 * st.correct / st.attempts)}% <span class="muted">(${st.correct}/${st.attempts})</span>` : '<span class="muted">—</span>';
-      return `<tr><td>${icon}</td><td><a href="#/p/${t.num}">${t.num}. ${esc(t.title)}</a></td><td>${t.topic}</td><td>${acc}</td><td class="${t.diff}">${t.diff}</td></tr>`;
-    }).join('') || '<tr><td colspan="5" class="muted">No problems match these filters.</td></tr>';
+      const st = statsFor(t.id);
+      return `<li><a href="#/p/${t.num}"><span class="dot ${st.status}" title="${st.status}"></span><span><span class="t">${t.num}. ${esc(t.title)}</span><span class="topic">${t.topic}${st.attempts ? ` · ${st.correct}/${st.attempts} correct` : ''}</span></span><span class="d ${t.diff}">${t.diff}</span></a></li>`;
+    }).join('') || '<li class="muted" style="padding:16px 4px">Nothing matches these filters.</li>';
   };
   app.querySelectorAll('[data-f]').forEach(el => el.addEventListener('input', () => { filters[el.dataset.f] = el.value; draw(); }));
   document.getElementById('rand').onclick = () => { location.hash = `#/p/${PROBLEMS[Math.floor(Math.random() * PROBLEMS.length)].num}`; };
   draw();
 }
 
+// ---------- Voice: browser speech-to-text into the reasoning box ----------
+function attachVoice(btn, box, status) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { btn.hidden = true; status.textContent = 'Voice input needs Chrome, Edge or Safari. You can still type.'; return; }
+  let rec = null, base = '';
+  const set = on => { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); btn.lastChild.textContent = on ? ' Stop' : ' Speak'; };
+  const stop = () => { if (rec) { rec.onend = null; rec.stop(); rec = null; } set(false); };
+  btn.onclick = () => {
+    if (rec) return stop();
+    rec = new SR();
+    rec.lang = navigator.language || 'en-GB'; rec.continuous = true; rec.interimResults = true;
+    base = box.value ? box.value.replace(/\s*$/, ' ') : '';
+    rec.onresult = ev => {
+      let finals = '', interim = '';
+      for (let i = 0; i < ev.results.length; i++) (ev.results[i].isFinal ? (finals += ev.results[i][0].transcript) : (interim += ev.results[i][0].transcript));
+      box.value = base + finals + interim;
+    };
+    rec.onerror = ev => { status.textContent = ev.error === 'not-allowed' ? 'Microphone access was blocked. Allow it in the address bar to use voice.' : 'Voice stopped. Press Speak to carry on.'; };
+    rec.onend = () => { rec = null; set(false); };
+    rec.start(); set(true); status.textContent = 'Listening. Talk it through, then press Stop.';
+  };
+  return stop;
+}
+
 function problem(t, seed, fresh) {
   const p = t.gen(seed);
-  const done = fresh ? null : readLog().filter(e => e.id === t.id && e.seed === seed).pop(); // a committed variant stays committed after reload
+  const done = fresh ? null : LOG.filter(e => e.pid === t.id && e.seed === seed).pop(); // a committed attempt stays committed after reload
+  const self = p.kind === 'self';
   const tableHtml = p.table ? `<div class="scroll"><table class="data"><thead><tr>${p.table.head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${p.table.rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
-  app.innerHTML = `<div class="card">
-    <h1 style="font-size:22px;margin:0 0 6px">${t.num}. ${esc(t.title)}</h1>
-    <p style="margin:0 0 14px"><span class="tag ${t.diff}">${t.diff}</span><span class="tag">${t.topic}</span><span class="muted">Target ${fmt(t.target)} · <span class="timer" id="clock">0:00</span></span></p>
+  const answerHtml = p.options
+    ? `<fieldset class="opts"><legend class="lbl">Your answer</legend>${p.options.map(o => `<label><input type="radio" name="o" value="${esc(o)}" required> <span>${esc(o)}</span></label>`).join('')}</fieldset>`
+    : self ? ''
+      : `<div><label class="lbl" for="a">Your answer</label><input class="ans" id="a" autocomplete="off" required placeholder="${t.fixed ? 'Type your answer' : 'e.g. 2/3, 0.67 or 67%'}"></div>`;
+  app.innerHTML = `
+    <p class="small" style="margin:0 0 18px"><a href="#/" class="muted" style="text-decoration:none">← Problems</a></p>
+    <h1>${t.num}. ${esc(t.title)}</h1>
+    <div class="meta"><span class="${t.diff}">${t.diff}</span><span>${t.topic}</span><span>Target ${fmt(t.target)}</span><span class="timer" id="clock" aria-label="Time elapsed">0:00</span></div>
     <p class="prompt">${esc(p.prompt)}</p>${tableHtml}
-    <form id="f">
-      ${p.options
-        ? `<fieldset class="opts"><legend class="muted">Choose one</legend>${p.options.map((o, i) => `<label><input type="radio" name="o" value="${esc(o)}" required> ${esc(o)}</label>`).join('')}</fieldset>`
-        : p.kind === 'self'
-          ? '<p class="muted">Write your working, then commit to see the model answer and mark yourself.</p><textarea id="a" rows="5" aria-label="Your working"></textarea>'
-          : `<p class="muted">${t.fixed ? 'Type your answer.' : 'Answer as a fraction, decimal or percentage (e.g. 2/3, 0.67, 67%). Two decimal places is enough.'}</p><label for="a" class="muted">Your answer </label><input class="ans" id="a" autocomplete="off" required>`}
-      <div class="answer"><button class="pri" id="commit">Commit</button><button type="button" id="skip">I don't know</button></div>
+    <form id="f" class="stack" style="margin-top:28px">
+      <div>
+        <div class="lbl"><label for="why">${self ? 'Your working' : 'Your reasoning'} <span class="muted small" style="font-weight:400">${self ? '' : '· recommended'}</span></label>
+          <button type="button" class="rec" id="mic" aria-pressed="false"><span class="live" aria-hidden="true"></span> Speak</button></div>
+        <textarea id="why" placeholder="Talk it through: what you're given, your method, the working, your answer, a quick check."></textarea>
+        <p class="muted small" id="vstatus" aria-live="polite" style="margin:6px 0 0"></p>
+      </div>
+      ${answerHtml}
+      <div class="row"><button class="pri" id="commit">Commit answer</button><button type="button" id="skip">I don't know</button></div>
     </form>
-  </div><div id="reveal"></div>`;
+    <div id="reveal"></div>`;
   const start = Date.now();
   const clock = document.getElementById('clock');
   const form = document.getElementById('f');
-  const value = () => (p.options ? (form.querySelector('input[name=o]:checked') || {}).value || '' : document.getElementById('a').value.trim());
-  const commit = (v) => {
-    clearInterval(timer);
-    const secs = Math.round((Date.now() - start) / 1000);
-    const entry = { at: new Date().toISOString(), id: t.id, seed, input: v, answer: p.shown, correct: v ? p.check(v) : false, secs };
-    writeLog([...readLog(), entry]);
-    reveal(entry);
-  };
-  const mark = (e, ok) => { // self-marked problems: the user grades their own working after the reveal
-    writeLog(readLog().map(x => (x.at === e.at && x.id === e.id ? { ...x, correct: ok } : x)));
-    reveal({ ...e, correct: ok });
+  const why = document.getElementById('why');
+  stopVoice = attachVoice(document.getElementById('mic'), why, document.getElementById('vstatus')) || (() => {});
+  const value = () => (p.options ? (form.querySelector('input[name=o]:checked') || {}).value || ''
+    : self ? why.value.trim() : document.getElementById('a').value.trim());
+
+  const commit = async (v) => {
+    clearInterval(timer); stopVoice();
+    const e = { id: uuid(), at: new Date().toISOString(), pid: t.id, seed, input: v, answer: p.shown,
+      correct: v ? p.check(v) : false, secs: Math.round((Date.now() - start) / 1000), reasoning: why.value.trim() };
+    reveal(e);
+    await saveAttempt(e);
   };
   const reveal = (e) => {
     form.querySelectorAll('input, textarea, button').forEach(el => { el.disabled = true; });
     if (p.options) form.querySelectorAll('input[name=o]').forEach(el => { el.checked = el.value === e.input; });
-    else document.getElementById('a').value = e.input;
+    else if (!self) document.getElementById('a').value = e.input;
+    why.value = e.reasoning || '';
     clock.textContent = fmt(e.secs);
-    const verdict = e.correct === null ? ['', 'Mark yourself'] : e.correct ? ['good', 'Correct'] : ['bad', e.input ? 'Wrong' : 'Skipped'];
+    const verdict = e.correct === null ? ['', 'Mark yourself'] : e.correct ? ['good', 'Correct'] : ['bad', e.input ? 'Not quite' : 'Skipped'];
+    const fb = feedback(e.reasoning, { prompt: p.prompt, technique: p.technique });
     const next = t.fixed ? byNum(t.num + 1) || PROBLEMS[0] : t;
-    document.getElementById('reveal').innerHTML = `<div class="card" aria-live="polite">
-      <p class="verdict ${verdict[0]}">${verdict[1]}</p>
-      ${e.correct === null ? '<div class="bar"><button id="m-ok">I got it</button><button id="m-no">I didn\'t</button></div>' : ''}
-      <p>Your answer: <b class="prompt">${esc(e.input || '—')}</b> · Answer: <b>${esc(p.shown)}</b> · Time ${fmt(e.secs)} vs target ${fmt(t.target)}${e.secs > t.target ? ' <span class="bad">(over)</span>' : ''}</p>
-      <h2 style="font-size:16px">Solution</h2><ol>${p.solution.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
-      <p><b>Technique:</b> ${esc(p.technique)}</p>
-      <div class="bar"><button class="pri" id="next">${t.fixed ? 'Next problem' : 'New variant'}</button>${t.fixed ? '<button id="again">Try again</button>' : ''}<a href="#/" style="color:var(--muted)">All problems</a></div>
-    </div>`;
-    if (t.fixed) document.getElementById('again').onclick = () => problem(t, seed, true);
+    document.getElementById('reveal').innerHTML = `
+      <section class="panel" aria-live="polite">
+        <p class="verdict ${verdict[0]}">${verdict[1]}</p>
+        <p class="muted" style="margin:0">${self ? '' : `You: <b style="color:var(--text)">${esc(e.input || '—')}</b> · `}Answer: <b style="color:var(--text)">${esc(p.shown)}</b> · ${fmt(e.secs)} (target ${fmt(t.target)})</p>
+        ${e.correct === null ? '<div class="row" style="margin-top:16px"><span class="muted">Compare your working with the model answer below.</span><button id="m-ok">I got it</button><button id="m-no">I didn\'t</button></div>' : ''}
+      </section>
+      ${fb ? `<h2>How you reasoned · ${fb.score}/${fb.total}</h2>
+        <ul class="checks">${fb.checks.map(c => `<li><span class="mark ${c.ok ? 'good' : 'bad'}">${c.ok ? '✓' : '✗'}</span>${c.label}${c.ok ? '' : `<span class="tip">${esc(c.tip)}</span>`}</li>`).join('')}</ul>
+        <p class="muted small">Automatic structure checks, not a judge of correctness. Aim for frame → method → working → answer → check.</p>`
+        : `<h2>How you reasoned</h2><p class="muted">Add your reasoning next time, typed or spoken, to get feedback on how you structure answers.</p>`}
+      <h2>Solution</h2><ol class="sol">${p.solution.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      <h2>Technique</h2><p style="margin:0">${esc(p.technique)}</p>
+      <div class="row" style="margin-top:32px"><button class="pri" id="next">${t.fixed ? 'Next problem' : 'New numbers'}</button>${t.fixed ? '<button id="again">Try again</button>' : ''}</div>`;
     document.getElementById('next').onclick = () => { location.hash = next.fixed ? `#/p/${next.num}` : `#/p/${next.num}/${newSeed()}`; };
-    if (e.correct === null) { document.getElementById('m-ok').onclick = () => mark(e, true); document.getElementById('m-no').onclick = () => mark(e, false); }
+    if (t.fixed) document.getElementById('again').onclick = () => problem(t, seed, true);
+    if (e.correct === null) {
+      const mark = ok => { updateAttempt(e.id, { correct: ok }); reveal({ ...e, correct: ok }); };
+      document.getElementById('m-ok').onclick = () => mark(true);
+      document.getElementById('m-no').onclick = () => mark(false);
+    }
   };
   if (done) return reveal(done);
   timer = setInterval(() => { clock.textContent = fmt(Math.round((Date.now() - start) / 1000)); }, 1000);
   form.onsubmit = ev => { ev.preventDefault(); commit(value()); };
   document.getElementById('skip').onclick = () => commit('');
-  (form.querySelector('#a, input[name=o]') || {}).focus?.();
 }
 
 function logView() {
-  const log = readLog().slice().reverse();
+  const log = LOG.slice().reverse();
   const ok = log.filter(e => e.correct).length;
   const times = log.filter(e => e.correct).map(e => e.secs).sort((a, b) => a - b);
-  const med = times.length ? fmt(times[Math.floor((times.length - 1) / 2)]) : '—';
-  app.innerHTML = `<div class="card"><div class="stats">
-      <div><b>${log.length}</b><span class="muted">attempts</span></div>
-      <div><b>${log.length ? Math.round(100 * ok / log.length) + '%' : '—'}</b><span class="muted">accuracy</span></div>
-      <div><b>${med}</b><span class="muted">median time when correct</span></div>
-    </div></div>
-    <div class="card"><div class="scroll"><table class="list"><thead><tr><th>When</th><th>Problem</th><th>You</th><th>Answer</th><th>Result</th><th>Time</th></tr></thead><tbody>
-    ${log.map(e => { const t = PROBLEMS.find(x => x.id === e.id) || { num: 0, title: e.id };
-      return `<tr><td class="muted">${new Date(e.at).toLocaleString()}</td><td><a href="#/p/${t.num}/${e.seed}">${t.num}. ${esc(t.title)}</a></td><td>${esc(e.input || '—')}</td><td>${esc(e.answer)}</td><td class="${e.correct ? 'good' : 'bad'}">${e.correct === null ? '?' : e.correct ? '✓' : '✗'}</td><td>${fmt(e.secs)}</td></tr>`; }).join('')
-      || '<tr><td colspan="6" class="muted">No attempts yet. Commit an answer to start your log.</td></tr>'}
-    </tbody></table></div>
-    ${log.length ? '<p><button id="clear">Clear log</button> <span class="muted">Stored only in this browser.</span></p>' : ''}</div>`;
+  const scored = log.map(e => { const t = byId(e.pid); return t && e.reasoning ? feedback(e.reasoning, { prompt: t.gen(e.seed).prompt }) : null; });
+  const fbs = scored.filter(Boolean);
+  app.innerHTML = `
+    <h1>Progress</h1>
+    <p class="muted" style="margin:0 0 28px">${user ? `Synced to ${esc(user.email)}` : ACCOUNTS ? 'Saved in this browser only. <a href="#/account">Sign in</a> to keep it on any device.' : 'Saved in this browser.'}</p>
+    <div class="stats">
+      <div><b>${log.length}</b><span class="muted small">attempts</span></div>
+      <div><b>${log.length ? Math.round(100 * ok / log.length) + '%' : '—'}</b><span class="muted small">correct</span></div>
+      <div><b>${times.length ? fmt(times[Math.floor((times.length - 1) / 2)]) : '—'}</b><span class="muted small">median time when correct</span></div>
+      <div><b>${fbs.length ? (fbs.reduce((s, f) => s + f.score, 0) / fbs.length).toFixed(1) + '/7' : '—'}</b><span class="muted small">average reasoning score</span></div>
+    </div>
+    ${log.length ? `<div class="scroll"><table class="log"><thead><tr><th>When</th><th>Problem</th><th class="hide-sm">You</th><th>Result</th><th>Time</th><th class="hide-sm">Reasoning</th></tr></thead><tbody>
+      ${log.map((e, i) => { const t = byId(e.pid) || { num: 0, title: e.pid, fixed: true };
+        return `<tr><td class="muted">${new Date(e.at).toLocaleDateString()}</td><td><a href="#/p/${t.num}${t.fixed ? '' : '/' + e.seed}">${t.num}. ${esc(t.title.length > 40 ? t.title.slice(0, 38) + '…' : t.title)}</a></td><td class="hide-sm">${esc((e.input || '—').slice(0, 24))}</td><td class="${e.correct ? 'good' : 'bad'}">${e.correct === null ? '?' : e.correct ? '✓' : '✗'}</td><td>${fmt(e.secs)}</td><td class="hide-sm muted">${scored[i] ? scored[i].score + '/7' : '—'}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <p style="margin-top:28px"><button id="clear">Clear history</button></p>`
+      : '<p class="muted">No attempts yet. <a href="#/">Pick a problem</a> to start.</p>'}`;
   const c = document.getElementById('clear');
-  if (c) c.onclick = () => { if (confirm('Delete every logged attempt? This cannot be undone.')) { writeLog([]); render(); } };
+  if (c) c.onclick = async () => { if (confirm(`Delete all ${log.length} attempts${user ? ' from your account' : ''}? This cannot be undone.`)) { await clearLog(); render(); } };
 }
 
-addEventListener('hashchange', render);
-render();
+function accountView() {
+  if (!ACCOUNTS) { app.innerHTML = '<h1>Account</h1><p class="muted">Accounts aren\'t switched on for this copy of Ergo. Your progress is saved in this browser.</p>'; return; }
+  if (user) {
+    app.innerHTML = `<h1>Account</h1><p>Signed in as <b>${esc(user.email)}</b>. ${LOG.length} attempts synced.</p><button id="out">Sign out</button>`;
+    document.getElementById('out').onclick = async () => { await db.auth.signOut(); };
+    return;
+  }
+  app.innerHTML = `
+    <div style="max-width:380px">
+      <h1>Sign in</h1>
+      <p class="muted" style="margin:0 0 24px">Keep your progress on any device. Anything you did as a guest in this browser is added to your account.</p>
+      <form id="auth" class="stack">
+        <div><label class="lbl" for="em">Email</label><input type="email" id="em" autocomplete="email" required></div>
+        <div><label class="lbl" for="pw">Password</label><input type="password" id="pw" autocomplete="current-password" minlength="8" required></div>
+        <div class="row"><button class="pri" data-mode="in">Sign in</button><button data-mode="up">Create account</button></div>
+        <p id="amsg" class="muted small" aria-live="polite"></p>
+      </form>
+    </div>`;
+  const form = document.getElementById('auth'), msg = document.getElementById('amsg');
+  let mode = 'in';
+  form.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; }));
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    const email = document.getElementById('em').value.trim(), password = document.getElementById('pw').value;
+    form.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    msg.textContent = mode === 'up' ? 'Creating your account…' : 'Signing in…';
+    const { data, error } = mode === 'up'
+      ? await db.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } })
+      : await db.auth.signInWithPassword({ email, password });
+    form.querySelectorAll('button').forEach(b => { b.disabled = false; });
+    if (error) { msg.textContent = error.message; return; }
+    if (mode === 'up' && !data.session) msg.textContent = 'Check your email to confirm your account, then sign in here.';
+  };
+}
+
+// ---------- Start ----------
+function loadScript(src) { return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); }); }
+
+async function start() {
+  if (ACCOUNTS) {
+    try {
+      await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
+      db = supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+      user = (await db.auth.getSession()).data.session?.user || null;
+      db.auth.onAuthStateChange(async (event, session) => {
+        const next = session?.user || null;
+        if ((next && next.id) === (user && user.id)) return;
+        user = next;
+        await loadLog();
+        if (location.hash.startsWith('#/account') && user) location.hash = '#/';
+        else render();
+      });
+    } catch { toast('Accounts are unavailable right now. Your progress is saved in this browser.'); db = null; user = null; ACCOUNTS = false; }
+  }
+  await loadLog();
+  if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + '#/');
+  addEventListener('hashchange', render);
+  render();
+}
+start();
 </script>
 </body>
 </html>

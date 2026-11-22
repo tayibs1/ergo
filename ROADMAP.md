@@ -1,4 +1,4 @@
-<!-- Moved from career/03-projects/bending-spoons-drill-trainer/drafts on 2026-11-22. Working name "Deduce". -->
+<!-- Moved from career/03-projects/bending-spoons-drill-trainer/drafts on 2026-11-22. Named Ergo on 2026-11-22 ("Deduce" collided with an existing App Store logic app). -->
 
 # Roadmap
 

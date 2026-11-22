@@ -1,4 +1,4 @@
-// Deduce v1 problem generators. Each template turns a seed into a problem whose answer is computed by the same code.
+// Ergo problem generators. Each template turns a seed into a problem whose answer is computed by the same code.
 // Classic script (not an ES module) so index.html also works when opened from file://; test.cjs loads it via module.exports.
 (function (root) {
   function rng(seed) {
@@ -216,5 +216,5 @@
 
   const api = { rng, TEMPLATES, parse, isCorrect, bankCheck, allProblems };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.Deduce = api;
+  else root.Ergo = api;
 })(this);
