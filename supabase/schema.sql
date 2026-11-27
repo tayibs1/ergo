@@ -14,6 +14,9 @@ create table if not exists public.attempts (
 
 create index if not exists attempts_user_at on public.attempts (user_id, at);
 
+-- Signed-in users only; guests (anon) get no access. Needed when "grant API access to new tables" is off.
+grant select, insert, update, delete on public.attempts to authenticated;
+
 alter table public.attempts enable row level security;
 
 create policy "read own attempts"   on public.attempts for select using (auth.uid() = user_id);
