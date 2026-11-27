@@ -28,7 +28,7 @@ Every bank problem has a worked solution, a named technique and a target time. 1
 - **Reason out loud:** a reasoning box on every problem, with a **Speak** button that transcribes you as you talk (browser speech recognition: Chrome, Edge, Safari).
 - **Feedback on how you reasoned:** after you commit, your reasoning is checked for structure: did you frame the problem, name a method, show the working, commit to an answer, sense-check it, stay steady (no flip-flopping) and keep it concise. Rule-based, instant, runs in your browser.
 - **Progress:** every attempt, with your answer, the result, your time against a target and your reasoning score.
-- **Accounts (optional):** sign up with email and password to sync progress across devices. Guest progress is added to your account when you sign in.
+- **Accounts (optional):** sign up with email and password to sync progress across devices, with email-based password reset. Guest progress is added to your account when you sign in.
 - **Problem list:** search, plus filters for difficulty, topic and status (new / tried / solved), and your own acceptance rate per problem.
 
 ## No answer is trusted

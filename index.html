@@ -191,6 +191,7 @@ function render() {
   }
   if (h.startsWith('#/log')) return logView();
   if (h.startsWith('#/account')) return accountView();
+  if (h.startsWith('#/reset')) return resetView();
   listView();
 }
 
@@ -367,8 +368,10 @@ function accountView() {
         <div class="row"><button class="pri" data-mode="in">Sign in</button><button data-mode="up">Create account</button></div>
         <p id="amsg" class="muted small" aria-live="polite"></p>
       </form>
+      <p class="small"><a href="#" id="forgot" class="muted">Forgot password?</a></p>
     </div>`;
   const form = document.getElementById('auth'), msg = document.getElementById('amsg');
+  document.getElementById('forgot').onclick = ev => { ev.preventDefault(); forgotView(document.getElementById('em').value.trim()); };
   let mode = 'in';
   form.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; }));
   form.onsubmit = async ev => {
@@ -385,16 +388,72 @@ function accountView() {
   };
 }
 
+function forgotView(prefill) {
+  app.innerHTML = `
+    <div style="max-width:380px">
+      <h1>Reset password</h1>
+      <p class="muted" style="margin:0 0 24px">Enter your account email and we'll send you a link to set a new password.</p>
+      <form id="fp" class="stack">
+        <div><label class="lbl" for="em">Email</label><input type="email" id="em" autocomplete="email" required value="${esc(prefill || '')}"></div>
+        <div class="row"><button class="pri">Send reset link</button><a href="#/account" class="muted small">Back to sign in</a></div>
+        <p id="amsg" class="muted small" aria-live="polite"></p>
+      </form>
+    </div>`;
+  const form = document.getElementById('fp'), msg = document.getElementById('amsg'), btn = form.querySelector('button');
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    btn.disabled = true; msg.textContent = 'Sending…';
+    const { error } = await db.auth.resetPasswordForEmail(document.getElementById('em').value.trim(), { redirectTo: location.origin + location.pathname });
+    btn.disabled = false;
+    // Same message whether or not the account exists, so the form can't be used to discover who has an account.
+    msg.textContent = error ? error.message : 'If an account exists for that email, a reset link is on its way. Check your inbox and spam.';
+  };
+}
+
+function resetView() {
+  if (!ACCOUNTS || !user) {
+    app.innerHTML = '<div style="max-width:380px"><h1>Set a new password</h1><p class="muted">This reset link has expired or was already used. <a href="#/account">Request a new one</a> from the sign-in page.</p></div>';
+    return;
+  }
+  app.innerHTML = `
+    <div style="max-width:380px">
+      <h1>Set a new password</h1>
+      <p class="muted" style="margin:0 0 24px">For ${esc(user.email)}.</p>
+      <form id="np" class="stack">
+        <div><label class="lbl" for="pw">New password</label><input type="password" id="pw" autocomplete="new-password" minlength="8" required></div>
+        <div><label class="lbl" for="pw2">Confirm new password</label><input type="password" id="pw2" autocomplete="new-password" minlength="8" required></div>
+        <button class="pri">Save password</button>
+        <p id="amsg" class="muted small" aria-live="polite"></p>
+      </form>
+    </div>`;
+  const form = document.getElementById('np'), msg = document.getElementById('amsg'), btn = form.querySelector('button');
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    const pw = document.getElementById('pw').value;
+    if (pw !== document.getElementById('pw2').value) { msg.textContent = "The passwords don't match."; return; }
+    btn.disabled = true; msg.textContent = 'Saving…';
+    const { error } = await db.auth.updateUser({ password: pw });
+    btn.disabled = false;
+    if (error) { msg.textContent = error.message; return; }
+    toast('Password updated. You are signed in.');
+    location.hash = '#/';
+  };
+}
+
 // ---------- Start ----------
 function loadScript(src) { return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); }); }
 
 async function start() {
+  // Read the email-link result before the Supabase client consumes the URL.
+  const recovery = /type=recovery/.test(location.hash);
+  const linkError = (location.hash.match(/error_description=([^&]*)/) || [])[1];
   if (ACCOUNTS) {
     try {
       await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
       db = supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
       user = (await db.auth.getSession()).data.session?.user || null;
       db.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'PASSWORD_RECOVERY') { user = session?.user || null; location.hash = '#/reset'; return; }
         const next = session?.user || null;
         if ((next && next.id) === (user && user.id)) return;
         user = next;
@@ -405,7 +464,8 @@ async function start() {
     } catch { toast('Accounts are unavailable right now. Your progress is saved in this browser.'); db = null; user = null; ACCOUNTS = false; }
   }
   await loadLog();
-  if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + '#/');
+  if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + (recovery && !linkError ? '#/reset' : '#/'));
+  if (linkError) toast(decodeURIComponent(linkError.replace(/\+/g, ' ')) + '. Request a new link from the sign-in page.');
   addEventListener('hashchange', render);
   render();
 }
