@@ -1,6 +1,7 @@
 # generated during build
 build/bank_part1.json
 build/bank_part2.json
+build/bank_part3.json
 
 # test artefacts
 test/screenshots/

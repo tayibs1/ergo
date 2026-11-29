@@ -44,8 +44,8 @@ for (const t of TEMPLATES) {
     assert.ok(q.answer > 0 && q.answer <= 1, `${t.id} seed ${seed}: answer ${q.answer} is not a probability`);
     assert.ok(!/NaN|undefined/.test(q.prompt + q.solution.join(' ')), `${t.id} seed ${seed}: broken text`);
     if (t.id.startsWith('table')) {
-      // Recount by expanding the table into individual hens.
-      const { counts, t: thr, b, mode, eggs } = q.params;
+      // Recount by expanding the table into individual items.
+      const { counts, t: thr, b, mode, vals: eggs } = q.params;
       const hens = [];
       counts.forEach((row, i) => row.forEach((c, j) => { for (let x = 0; x < c; x++) hens.push({ breed: i, eggs: eggs[j] }); }));
       const pool = mode === 'given' ? hens.filter(h => h.breed === b) : mode === 'reverse' ? hens.filter(h => h.eggs >= thr) : hens;
@@ -87,5 +87,24 @@ const good = feedback('We are given 3 doors and asked for the chance switching w
 assert.strictEqual(good.score, good.total, 'well-structured answer passes every check: ' + JSON.stringify(good.checks.filter(c => !c.ok)));
 const shaky = feedback('um I think it is a half, actually wait, no, actually maybe two thirds, um, or maybe a half');
 assert.ok(!shaky.checks.find(c => c.key === 'steady').ok && !shaky.checks.find(c => c.key === 'concise').ok && shaky.score <= 2, 'flip-flopping and fillers are flagged');
+
+// Daily problem: deterministic, released problems win their day, launch set cycles without repeats, streak counts days in a row.
+const { daily, streak, utcDay, nextReset } = require('./gen.js');
+const fresh = { ...all[10], id: 'n999', num: 999, release: '2027-01-06' };
+const withNew = all.concat(fresh);
+assert.strictEqual(daily(withNew, '2027-01-06').problem.id, 'n999', 'a problem released today is the daily');
+assert.deepStrictEqual(daily(withNew, '2027-01-05'), daily(all, '2027-01-05'), 'adding new problems never changes other days');
+const pool = all.filter(x => x.kind !== 'self' && !x.release);
+const firstDay = Date.UTC(2027, 0, 1) / 86400000, start = Math.ceil(firstDay / pool.length) * pool.length;
+const cycle = Array.from({ length: pool.length }, (_, i) => daily(all, utcDay((start + i) * 86400000)).problem.id);
+assert.strictEqual(new Set(cycle).size, pool.length, 'every launch problem appears once per cycle');
+assert.ok(cycle.every(id => !all.find(x => x.id === id && x.kind === 'self')), 'self-marked problems are never the daily');
+const g = daily(all, '2027-03-02'); assert.strictEqual(g.seed, g.problem.fixed ? 0 : 20270302, 'generated dailies use the date as the seed');
+const did = day => { const d = daily(all, day); return { at: day + 'T09:00:00Z', pid: d.problem.id, seed: d.seed }; };
+const log = ['2027-02-01', '2027-02-02', '2027-02-03', '2027-02-05', '2027-02-06'].map(did);
+assert.strictEqual(streak(log, all, '2027-02-06'), 2, 'gap on the 4th resets');
+assert.strictEqual(streak(log, all, '2027-02-07'), 2, 'today not done yet keeps the streak');
+assert.strictEqual(streak(log, all, '2027-02-08'), 0, 'a missed day ends it');
+assert.strictEqual(nextReset(Date.UTC(2027, 1, 6, 23, 59)), Date.UTC(2027, 1, 7), 'resets at UTC midnight');
 
 console.log(`OK: ${checks} generated problems verified across ${TEMPLATES.length} templates; ${graded}/${BANK.length} bank answers graded correctly (${BANK.length - graded} self-marked); ${all.length} problems in total.`);

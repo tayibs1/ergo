@@ -84,23 +84,37 @@
   table.log td, table.log th { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
   table.log th { color:var(--muted); font-weight:500; }
   .note { background:var(--soft); border-radius:10px; padding:12px 14px; font-size:14px; }
-  .timer { font-variant-numeric:tabular-nums; }
+  .timer, .cd { font-variant-numeric:tabular-nums; }
+  .daily { display:block; border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:28px; text-decoration:none; }
+  .daily:hover { border-color:var(--text); }
+  .daily .t { display:block; font-weight:600; font-size:17px; margin:2px 0; }
+  .daybar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 14px; font-size:14px; color:var(--muted); background:var(--soft); border-radius:10px; padding:9px 14px; margin:0 0 22px; }
+  .streak { font-size:14px; color:var(--muted); text-decoration:none; white-space:nowrap; }
+  footer { border-top:1px solid var(--line); padding:20px 0 28px; font-size:14px; }
+  footer a { color:var(--muted); text-decoration:none; margin-right:18px; } footer a:hover { color:var(--text); }
+  .prose { max-width:640px; } .prose li + li { margin-top:6px; }
   @media (max-width:600px) { main.wrap { padding-top:28px; } h1 { font-size:22px; } .hide-sm { display:none; } }
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="logo" href="#/"><span aria-hidden="true">∴</span> Ergo</a>
-  <nav><a href="#/" id="nav-list">Problems</a><a href="#/log" id="nav-log">Progress</a></nav>
+  <nav><a href="#/" id="nav-list">Problems</a><a href="#/daily" id="nav-daily">Daily</a><a href="#/log" id="nav-log">Progress</a></nav>
+  <a class="streak" href="#/daily" id="streak" hidden></a>
   <a class="acct" href="#/account" id="acct">Sign in</a>
 </div></header>
 <main class="wrap" id="app"><p class="muted">Loading…</p></main>
+<footer><div class="wrap"><a href="#/privacy">Privacy</a><a href="https://github.com/tayibs1/ergo">Source</a></div></footer>
 <script src="config.js"></script>
 <script src="bank.js"></script>
 <script src="gen.js"></script>
 <script src="feedback.js"></script>
 <script>
-const PROBLEMS = Ergo.allProblems(typeof BANK === 'undefined' ? [] : BANK);
+const ALL = Ergo.allProblems(typeof BANK === 'undefined' ? [] : BANK);
+const today = () => Ergo.utcDay(Date.now());
+// shortcut: released set is fixed at page load; a tab left open past midnight UTC sees the new problem after a reload
+const PROBLEMS = ALL.filter(t => !t.release || t.release <= today());
+const todaysDaily = () => Ergo.daily(ALL, today());
 const { feedback } = ErgoFeedback;
 const CFG = typeof ERGO_CONFIG === 'undefined' ? {} : ERGO_CONFIG;
 let ACCOUNTS = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
@@ -140,6 +154,7 @@ async function loadLog() {
   if (error) toast('Could not load your account progress. Showing this browser only.');
 }
 async function saveAttempt(e) {
+  delete e.fresh;
   LOG.push(e);
   if (!user) return local.write(LOG);
   const { error } = await db.from('attempts').insert(toRow(e));
@@ -163,6 +178,26 @@ function toast(msg) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
 }
 
+// Countdown to the next daily (midnight UTC). Every [data-cd] element on the page ticks; at zero the page re-renders.
+let cdTimer = null;
+const left = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 3600)}h ${String(Math.floor(s / 60) % 60).padStart(2, '0')}m ${String(s % 60).padStart(2, '0')}s`; };
+function startCountdown() {
+  clearInterval(cdTimer);
+  const end = Ergo.nextReset(Date.now());
+  const tick = () => {
+    const ms = end - Date.now();
+    document.querySelectorAll('[data-cd]').forEach(el => { el.textContent = left(ms); });
+    if (ms <= 0) { clearInterval(cdTimer); location.reload(); } // new day: reload so the new release is included
+  };
+  tick(); cdTimer = setInterval(tick, 1000);
+}
+function drawStreak() {
+  const n = Ergo.streak(LOG, ALL, today()), el = document.getElementById('streak');
+  el.hidden = !n; el.textContent = `${n}-day streak`;
+  el.title = 'Days in a row you committed an answer to the daily problem';
+}
+const doneDailyToday = () => { const d = todaysDaily(); return LOG.some(e => e.pid === d.problem.id && e.seed === d.seed && Ergo.utcDay(e.at) === today()); };
+
 function statsFor(pid) {
   const a = LOG.filter(e => e.pid === pid);
   const c = a.filter(e => e.correct).length;
@@ -174,9 +209,11 @@ const filters = { q: '', diff: '', topic: '', status: '' };
 let timer = null, stopVoice = () => {};
 
 function render() {
-  clearInterval(timer); stopVoice();
+  clearInterval(timer); clearInterval(cdTimer); stopVoice();
   const h = location.hash || '#/';
   document.getElementById('nav-list').className = h === '#/' || h.startsWith('#/p/') ? 'on' : '';
+  document.getElementById('nav-daily').className = h.startsWith('#/daily') ? 'on' : '';
+  drawStreak(); count();
   document.getElementById('nav-log').className = h.startsWith('#/log') ? 'on' : '';
   const acct = document.getElementById('acct');
   acct.textContent = user ? 'Account' : 'Sign in';
@@ -189,6 +226,8 @@ function render() {
     if (!m[2]) return location.replace(`#/p/${t.num}/${newSeed()}`);
     return problem(t, +m[2]);
   }
+  if (h.startsWith('#/daily')) { const d = todaysDaily(); return problem(d.problem, d.seed); }
+  if (h.startsWith('#/privacy')) return privacyView();
   if (h.startsWith('#/log')) return logView();
   if (h.startsWith('#/account')) return accountView();
   if (h.startsWith('#/reset')) return resetView();
@@ -198,10 +237,16 @@ function render() {
 function listView() {
   const topics = [...new Set(PROBLEMS.map(t => t.topic))];
   const solved = PROBLEMS.filter(t => statsFor(t.id).status === 'solved').length;
+  const d = todaysDaily(), dt = d.problem;
   const opt = (name, vals, label) => `<select aria-label="${label}" data-f="${name}"><option value="">${label}</option>${vals.map(v => `<option value="${v}"${filters[name] === v ? ' selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`).join('')}</select>`;
   app.innerHTML = `
     <h1>Problems</h1>
     <p class="muted" style="margin:0 0 28px">${solved} of ${PROBLEMS.length} solved${user ? '' : ACCOUNTS ? ' · <a href="#/account">Sign in</a> to keep your progress on any device' : ''}</p>
+    <a class="daily" href="#/daily">
+      <span class="muted small">Today's daily${dt.release === today() ? ' · new problem' : ''} · ${doneDailyToday() ? 'done ✓ · ' : ''}next in <span class="cd" data-cd></span></span>
+      <span class="t">${dt.num}. ${esc(dt.title)}</span>
+      <span class="small"><span class="${dt.diff}">${dt.diff}</span> <span class="muted">· ${dt.topic}</span></span>
+    </a>
     <div class="filters">
       <input type="search" placeholder="Search" aria-label="Search problems" data-f="q" value="${esc(filters.q)}">
       ${opt('diff', ['Easy', 'Medium', 'Hard'], 'Difficulty')}${opt('topic', topics, 'Topic')}${opt('status', ['new', 'tried', 'solved'], 'Status')}
@@ -223,7 +268,7 @@ function listView() {
   };
   app.querySelectorAll('[data-f]').forEach(el => el.addEventListener('input', () => { filters[el.dataset.f] = el.value; draw(); }));
   document.getElementById('rand').onclick = () => { location.hash = `#/p/${PROBLEMS[Math.floor(Math.random() * PROBLEMS.length)].num}`; };
-  draw();
+  draw(); startCountdown();
 }
 
 // ---------- Voice: browser speech-to-text into the reasoning box ----------
@@ -252,7 +297,9 @@ function attachVoice(btn, box, status) {
 
 function problem(t, seed, fresh) {
   const p = t.gen(seed);
-  const done = fresh ? null : LOG.filter(e => e.pid === t.id && e.seed === seed).pop(); // a committed attempt stays committed after reload
+  const dl = todaysDaily(), isDaily = dl.problem.id === t.id && dl.seed === seed;
+  // A committed attempt stays committed after reload. For today's daily only today's attempts count, so an old solve doesn't lock it.
+  const done = fresh ? null : LOG.filter(e => e.pid === t.id && e.seed === seed && (!isDaily || Ergo.utcDay(e.at) === today())).pop();
   const self = p.kind === 'self';
   const tableHtml = p.table ? `<div class="scroll"><table class="data"><thead><tr>${p.table.head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${p.table.rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   const answerHtml = p.options
@@ -261,6 +308,7 @@ function problem(t, seed, fresh) {
       : `<div><label class="lbl" for="a">Your answer</label><input class="ans" id="a" autocomplete="off" required placeholder="${t.fixed ? 'Type your answer' : 'e.g. 2/3, 0.67 or 67%'}"></div>`;
   app.innerHTML = `
     <p class="small" style="margin:0 0 18px"><a href="#/" class="muted" style="text-decoration:none">← Problems</a></p>
+    ${isDaily ? `<div class="daybar"><span>Daily problem · ${today()}${t.release === today() ? ' · new today' : ''}</span><span>Next daily in <span class="cd" data-cd></span></span></div>` : ''}
     <h1>${t.num}. ${esc(t.title)}</h1>
     <div class="meta"><span class="${t.diff}">${t.diff}</span><span>${t.topic}</span><span>Target ${fmt(t.target)}</span><span class="timer" id="clock" aria-label="Time elapsed">0:00</span></div>
     <p class="prompt">${esc(p.prompt)}</p>${tableHtml}
@@ -285,10 +333,25 @@ function problem(t, seed, fresh) {
 
   const commit = async (v) => {
     clearInterval(timer); stopVoice();
-    const e = { id: uuid(), at: new Date().toISOString(), pid: t.id, seed, input: v, answer: p.shown,
+    const e = { fresh: true, id: uuid(), at: new Date().toISOString(), pid: t.id, seed, input: v, answer: p.shown,
       correct: v ? p.check(v) : false, secs: Math.round((Date.now() - start) / 1000), reasoning: why.value.trim() };
     reveal(e);
     await saveAttempt(e);
+    drawStreak();
+    if (isDaily) showTotals();
+  };
+  // Everyone's results on today's daily: counts only, from signed-in players (guest attempts never leave the browser).
+  const showTotals = async () => {
+    const el = document.getElementById('totals');
+    if (!db || !el) return;
+    const { data, error } = await db.rpc('daily_stats', { p_problem: t.id, p_seed: seed, p_day: today() });
+    const r = !error && data && data[0];
+    if (!r || !r.players) return;
+    el.innerHTML = `<h2>Today on Ergo</h2><div class="stats" style="margin-bottom:6px">
+      <div><b>${r.players}</b><span class="muted small">${r.players === 1 ? 'person has' : 'people have'} tried it</span></div>
+      <div><b>${Math.round(100 * r.correct / r.players)}%</b><span class="muted small">got it right first time</span></div>
+      <div><b>${fmt(r.median_secs || 0)}</b><span class="muted small">median time</span></div></div>
+      <p class="muted small" style="margin:0">Signed-in players' first attempts today. No names or answers are shared.</p>`;
   };
   const reveal = (e) => {
     form.querySelectorAll('input, textarea, button').forEach(el => { el.disabled = true; });
@@ -303,6 +366,7 @@ function problem(t, seed, fresh) {
       <section class="panel" aria-live="polite">
         <p class="verdict ${verdict[0]}">${verdict[1]}</p>
         <p class="muted" style="margin:0">${self ? '' : `You: <b style="color:var(--text)">${esc(e.input || '—')}</b> · `}Answer: <b style="color:var(--text)">${esc(p.shown)}</b> · ${fmt(e.secs)} (target ${fmt(t.target)})</p>
+        ${isDaily ? `<p class="muted small" style="margin:10px 0 0">Daily done. Next one in <span class="cd" data-cd></span>.</p>` : ''}
         ${e.correct === null ? '<div class="row" style="margin-top:16px"><span class="muted">Compare your working with the model answer below.</span><button id="m-ok">I got it</button><button id="m-no">I didn\'t</button></div>' : ''}
       </section>
       ${fb ? `<h2>How you reasoned · ${fb.score}/${fb.total}</h2>
@@ -310,16 +374,20 @@ function problem(t, seed, fresh) {
         <p class="muted small">Automatic structure checks, not a judge of correctness. Aim for frame → method → working → answer → check.</p>`
         : `<h2>How you reasoned</h2><p class="muted">Add your reasoning next time, typed or spoken, to get feedback on how you structure answers.</p>`}
       <h2>Solution</h2><ol class="sol">${p.solution.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      <div id="totals"></div>
       <h2>Technique</h2><p style="margin:0">${esc(p.technique)}</p>
+      ${t.uses ? `<h2>Where this comes up</h2><p style="margin:0">${esc(t.uses)}</p>` : ''}
       <div class="row" style="margin-top:32px"><button class="pri" id="next">${t.fixed ? 'Next problem' : 'New numbers'}</button>${t.fixed ? '<button id="again">Try again</button>' : ''}</div>`;
     document.getElementById('next').onclick = () => { location.hash = next.fixed ? `#/p/${next.num}` : `#/p/${next.num}/${newSeed()}`; };
     if (t.fixed) document.getElementById('again').onclick = () => problem(t, seed, true);
+    if (isDaily) { startCountdown(); if (!e.fresh) showTotals(); }
     if (e.correct === null) {
       const mark = ok => { updateAttempt(e.id, { correct: ok }); reveal({ ...e, correct: ok }); };
       document.getElementById('m-ok').onclick = () => mark(true);
       document.getElementById('m-no').onclick = () => mark(false);
     }
   };
+  if (isDaily) startCountdown();
   if (done) return reveal(done);
   timer = setInterval(() => { clock.textContent = fmt(Math.round((Date.now() - start) / 1000)); }, 1000);
   form.onsubmit = ev => { ev.preventDefault(); commit(value()); };
@@ -349,6 +417,25 @@ function logView() {
       : '<p class="muted">No attempts yet. <a href="#/">Pick a problem</a> to start.</p>'}`;
   const c = document.getElementById('clear');
   if (c) c.onclick = async () => { if (confirm(`Delete all ${log.length} attempts${user ? ' from your account' : ''}? This cannot be undone.`)) { await clearLog(); render(); } };
+}
+
+function privacyView() {
+  app.innerHTML = `
+    <div class="prose">
+      <h1>Privacy</h1>
+      <p class="muted">Short version: Ergo keeps as little as it can, never sells or shares data, and shows no ads.</p>
+      <h2>Without an account</h2>
+      <ul><li>Your attempts, answers and reasoning stay in this browser (localStorage). They are never sent anywhere.</li></ul>
+      <h2>With an account</h2>
+      <ul><li>Your email, and your attempts (answers, time taken, reasoning), are stored in Supabase so you can use any device.</li>
+        <li>Row-level security means only you can read or change your attempts.</li>
+        <li>After you answer the daily problem you see totals for it: how many people tried, the share right first time and the median time. These are counts only, from signed-in players. Nobody sees your name, answer or reasoning.</li>
+        <li>Clear history on the Progress page deletes your attempts. To delete your account too, open an issue on the <a href="https://github.com/tayibs1/ergo/issues">GitHub repo</a>.</li></ul>
+      <h2>Visit counts</h2>
+      <ul><li>${CFG.goatcounter ? 'Ergo uses <a href="https://www.goatcounter.com">GoatCounter</a>' : 'Ergo may use <a href="https://www.goatcounter.com">GoatCounter</a>'} to count page views and which sites send visitors. It uses no cookies and stores no personal data. Problem links are counted without their random seed.</li></ul>
+      <h2>Voice</h2>
+      <ul><li>Speech recognition is done by your browser. Chrome and Edge send the audio to their own speech service to transcribe it. Ergo never receives or stores audio, only the text that appears in the box.</li></ul>
+    </div>`;
 }
 
 function accountView() {
@@ -438,6 +525,21 @@ function resetView() {
     toast('Password updated. You are signed in.');
     location.hash = '#/';
   };
+}
+
+// ---------- Visit counts (GoatCounter: cookieless, no personal data). Seeds are dropped so all variants of a problem count as one page. ----------
+function count() {
+  if (!window.goatcounter || !window.goatcounter.count) return;
+  const h = location.hash || '#/';
+  window.goatcounter.count({ path: location.pathname + (h.match(/^#\/p\/\d+/) || h.match(/^#\/[a-z]*/) || ['#/'])[0] });
+}
+if (CFG.goatcounter) {
+  window.goatcounter = { no_onload: true };
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js';
+  s.dataset.goatcounter = `https://${CFG.goatcounter}.goatcounter.com/count`;
+  s.onload = count;
+  document.head.appendChild(s);
 }
 
 // ---------- Start ----------

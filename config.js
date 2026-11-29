@@ -3,4 +3,6 @@
 var ERGO_CONFIG = {
   supabaseUrl: 'https://egcmgcxvubjjwktsuuyc.supabase.co',
   supabaseAnonKey: 'sb_publishable_BiIJ22UMEIWbmA8MWmf4uQ_eUY7HUG7',
+  // GoatCounter site code for cookieless visit counts (the part before .goatcounter.com). Empty = no counting.
+  goatcounter: 'tayibs1',
 };

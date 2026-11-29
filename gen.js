@@ -25,43 +25,51 @@
   const exact = (n, d) => `${frac(n, d)} ≈ ${dec(n / d)}`;
 
   // ---------- 1–2. Conditional probability from a two-way table ----------
-  const BREEDS = ['Leghorn', 'Sussex', 'Orpington', 'Plymouth Rock', 'Rhode Island Red', 'Wyandotte'];
-  const EGGS = [3, 4, 5, 6, 7];
+  // Names start with a consonant so "a <name> <item>" reads correctly.
+  const SCENES = [
+    { intro: 'An online shop logged how many days each parcel took to arrive last month, by courier.', row: 'Courier', item: 'parcel',
+      names: ['Swiftly', 'Parcelo', 'RoadRun', 'Boxwise', 'Nextday', 'Dropit'], vals: [1, 2, 3, 4, 5], unit: 'days', ev: t => `took at least ${t} days to arrive` },
+    { intro: 'A help desk logged how many hours each ticket took to resolve last week, by team.', row: 'Team', item: 'ticket',
+      names: ['Billing', 'Refunds', 'Shipping', 'Delivery', 'Login', 'Payments'], vals: [1, 2, 3, 4, 5], unit: 'hours', ev: t => `took at least ${t} hours to resolve` },
+    { intro: 'A garden centre counted how many flowers each plant produced this season, by variety.', row: 'Variety', item: 'plant',
+      names: ['Begonia', 'Petunia', 'Marigold', 'Geranium', 'Zinnia', 'Pansy'], vals: [3, 4, 5, 6, 7], unit: 'flowers', ev: t => `produced at least ${t} flowers` },
+  ];
 
   function table(seed, reverse) {
     const r = rng(seed);
-    const breeds = shuffle(r, BREEDS).slice(0, 3);
-    const counts = breeds.map(() => EGGS.map(() => int(r, 0, 9)));
-    counts.forEach(row => { row[EGGS.length - 1] = Math.max(1, row[EGGS.length - 1]); }); // no empty row or column we divide by
-    const t = int(r, 4, 6);
+    const sc = pick(r, SCENES), vals = sc.vals, item = sc.item, row = sc.row.toLowerCase();
+    const names = shuffle(r, sc.names).slice(0, 3);
+    const counts = names.map(() => vals.map(() => int(r, 0, 9)));
+    counts.forEach(rw => { rw[vals.length - 1] = Math.max(1, rw[vals.length - 1]); }); // no empty row or column we divide by
+    const t = vals[int(r, 1, 3)];
     const b = int(r, 0, 2);
-    const hiCols = EGGS.map((e, j) => j).filter(j => EGGS[j] >= t);
-    const rowHi = row => sum(hiCols.map(j => row[j]));
+    const hiCols = vals.map((v, j) => j).filter(j => vals[j] >= t);
+    const rowHi = rw => sum(hiCols.map(j => rw[j]));
     const total = sum(counts.map(sum));
     const allHi = sum(counts.map(rowHi));
     const mode = reverse ? 'reverse' : pick(r, ['marginal', 'given']);
-    const ev = `lays at least ${t} eggs`;
+    const ev = sc.ev(t), cols = `${t}+ ${sc.unit} columns`;
     let q, n, d, sol;
     if (mode === 'marginal') {
-      q = `A hen is chosen at random from the whole flock. What is the probability she ${ev} a week?`;
+      q = `A ${item} is chosen at random from the whole table. What is the probability it ${ev}?`;
       n = allHi; d = total;
-      sol = [`Numerator: add every cell in the columns ${t}+ eggs, across all breeds: ${allHi}.`,
-        `Denominator: every hen in the table: ${total}.`];
+      sol = [`Numerator: add every cell in the ${cols}, across every ${row}: ${allHi}.`,
+        `Denominator: every ${item} in the table: ${total}.`];
     } else if (mode === 'given') {
-      q = `A ${breeds[b]} hen is chosen at random. What is the probability she ${ev} a week?`;
+      q = `A ${names[b]} ${item} is chosen at random. What is the probability it ${ev}?`;
       n = rowHi(counts[b]); d = sum(counts[b]);
-      sol = [`"Given ${breeds[b]}" shrinks the world to the ${breeds[b]} row: ${d} hens.`,
-        `Of those, ${n} are in the ${t}+ columns.`];
+      sol = [`"Given ${names[b]}" shrinks the world to the ${names[b]} row: ${d} ${item}s.`,
+        `Of those, ${n} are in the ${cols}.`];
     } else {
-      q = `A hen chosen at random turns out to lay at least ${t} eggs a week. What is the probability she is a ${breeds[b]}?`;
+      q = `A ${item} chosen at random ${ev}. What is the probability it was a ${names[b]} ${item}?`;
       n = rowHi(counts[b]); d = allHi;
-      sol = [`"Given ${t}+ eggs" shrinks the world to the ${t}+ columns: ${allHi} hens across all breeds.`,
-        `Of those, ${n} are ${breeds[b]}s. Note this is P(breed | eggs), not P(eggs | breed): the denominator is the column total, not the row total.`];
+      sol = [`"Given it ${ev}" shrinks the world to the ${cols}: ${allHi} ${item}s across every ${row}.`,
+        `Of those, ${n} are ${names[b]}. Note this is P(${row} | outcome), not P(outcome | ${row}): the denominator is the column total, not the row total.`];
     }
     return {
-      params: { counts, t, b, mode, eggs: EGGS },
-      prompt: `A farm counted how many eggs each hen laid last week. ${q}`,
-      table: { head: ['Breed', ...EGGS.map(e => `${e} eggs`)], rows: breeds.map((name, i) => [name, ...counts[i]]) },
+      params: { counts, t, b, mode, vals },
+      prompt: `${sc.intro} ${q}`,
+      table: { head: [sc.row, ...vals.map(v => `${v} ${v === 1 ? sc.unit.slice(0, -1) : sc.unit}`)], rows: names.map((name, i) => [name, ...counts[i]]) },
       answer: n / d, shown: exact(n, d),
       solution: [...sol, `P = ${n}/${d} = ${exact(n, d)}.`],
       technique: 'Conditioning = restricting the denominator. Name the "given" part first, then count inside it.',
@@ -169,14 +177,20 @@
     };
   }
 
+  const U = {
+    table: 'Reading conditional probabilities off a table is a staple of numerical reasoning tests and data science screens. The usual trap is dividing by the wrong total.',
+    bayes: 'Base-rate questions come up in data science, ML and quant interviews, and in any job that acts on alerts: screening tests, spam filters, fraud models.',
+    coin: 'Updating a belief from evidence is the core of probability rounds for quant and data roles, and of everyday A/B-test and model-evaluation work.',
+    monty: 'Classic puzzles and their twists are popular in live problem-solving rounds. Interviewers change one condition to see whether you reason or recall.',
+  };
   const TEMPLATES = [
-    { num: 1, id: 'table-cond', title: 'Hens and Eggs', topic: 'Probability tables', diff: 'Easy', target: 90, gen: s => table(s, false) },
-    { num: 2, id: 'table-reverse', title: 'Which Breed Was It?', topic: 'Probability tables', diff: 'Medium', target: 120, gen: s => table(s, true) },
-    { num: 3, id: 'bayes-test', title: 'Positive Result', topic: 'Bayes', diff: 'Medium', target: 120, gen: bayesTest },
-    { num: 4, id: 'bayes-coin', title: 'Which Coin?', topic: 'Bayes', diff: 'Hard', target: 180, gen: bayesCoin },
-    { num: 5, id: 'monty-classic', title: 'Monty Hall', topic: 'Classic puzzles', diff: 'Easy', target: 60, gen: montyClassic },
-    { num: 6, id: 'monty-n', title: 'Monty Hall With n Doors', topic: 'Classic puzzles', diff: 'Medium', target: 120, gen: montyN },
-    { num: 7, id: 'monty-blind', title: 'The Host Who Doesn\'t Know', topic: 'Classic puzzles', diff: 'Hard', target: 120, gen: montyBlind },
+    { num: 1, id: 'table-cond', title: 'Read the Table', topic: 'Probability tables', diff: 'Easy', target: 90, uses: U.table, gen: s => table(s, false) },
+    { num: 2, id: 'table-reverse', title: 'Reverse the Condition', topic: 'Probability tables', diff: 'Medium', target: 120, uses: U.table, gen: s => table(s, true) },
+    { num: 3, id: 'bayes-test', title: 'Positive Result', topic: 'Bayes', diff: 'Medium', target: 120, uses: U.bayes, gen: bayesTest },
+    { num: 4, id: 'bayes-coin', title: 'Which Coin?', topic: 'Bayes', diff: 'Hard', target: 180, uses: U.coin, gen: bayesCoin },
+    { num: 5, id: 'monty-classic', title: 'Monty Hall', topic: 'Classic puzzles', diff: 'Easy', target: 60, uses: U.monty, gen: montyClassic },
+    { num: 6, id: 'monty-n', title: 'Monty Hall With n Doors', topic: 'Classic puzzles', diff: 'Medium', target: 120, uses: U.monty, gen: montyN },
+    { num: 7, id: 'monty-blind', title: 'The Host Who Doesn\'t Know', topic: 'Classic puzzles', diff: 'Hard', target: 120, uses: U.monty, gen: montyBlind },
   ];
 
   // Accepts "2/3", "0.667", "66.7%". Two decimal places is enough to be marked correct.
@@ -191,6 +205,15 @@
 
   // ---------- Fixed problems from the verified bank (bank.js, built by build/build.py) ----------
   const CATS = { quant: 'Quantitative', logic: 'Deductive logic', algos: 'Algorithms', ml: 'ML and evaluation', code: 'Programming', fermi: 'Estimation' };
+  // Where each kind of problem shows up. Generic on purpose: no company names, no claims about any specific test.
+  const USES = {
+    quant: 'Rates, percentages and averages appear in numerical reasoning tests, consulting cases and analyst screens, usually against the clock.',
+    logic: 'Deductive puzzles are common in logic tests and live reasoning rounds. They show whether you can hold several constraints and check every case.',
+    algos: 'Tracing an algorithm by hand is a common software interview step, and it is how you debug without a computer.',
+    ml: 'Evaluation and data-leakage questions come up in ML engineer and data scientist interviews, and in real model reviews.',
+    code: 'Predicting what code outputs is a frequent online-assessment format for software roles. It tests exact tracing, not skimming.',
+    fermi: 'Estimation questions are used in consulting, product and engineering interviews to see how you structure an unknown.',
+  };
   const norm = v => String(v).trim().toLowerCase().replace(/[\s,£$%]/g, '');
   // Same grading rules as the original Drill Trainer. null = self-marked.
   function bankCheck(q, raw) {
@@ -203,18 +226,47 @@
 
   // Generated templates first (#1–7), then the bank (#8 onward). Every problem's gen(seed) returns a check(raw).
   function allProblems(bank) {
-    const gen = TEMPLATES.map(t => ({ ...t, gen: s => { const p = t.gen(s); return { ...p, check: raw => isCorrect(raw, p.answer) }; } }));
+    const gen = TEMPLATES.map(t => ({ ...t, kind: 'num', release: null, gen: s => { const p = t.gen(s); return { ...p, check: raw => isCorrect(raw, p.answer) }; } }));
     const fixed = (bank || []).map((q, i) => ({
       num: TEMPLATES.length + 1 + i, id: q.id, title: short(q.q), topic: CATS[q.cat] || q.cat, fixed: true,
       diff: q.secs <= 60 ? 'Easy' : q.secs <= 120 ? 'Medium' : 'Hard', // shortcut: difficulty from target time, switch to measured solve rates (roadmap phase 1)
-      target: q.secs,
-      gen: () => ({ prompt: q.q, options: q.type === 'mc' ? q.opts : null, kind: q.type, check: raw => bankCheck(q, raw),
+      target: q.secs, kind: q.type, release: q.release || null, uses: q.uses || USES[q.cat] || '',
+      gen: () => ({ prompt: q.q, table: q.table || null, options: q.type === 'mc' ? q.opts : null, kind: q.type, check: raw => bankCheck(q, raw),
         shown: q.disp, solution: q.w.split('\n').filter(Boolean), technique: q.tech }),
     }));
     return gen.concat(fixed);
   }
 
-  const api = { rng, TEMPLATES, parse, isCorrect, bankCheck, allProblems };
+  // ---------- Daily problem and streak (all days are UTC) ----------
+  const DAY = 86400000;
+  const utcDay = d => new Date(d).toISOString().slice(0, 10);
+  const prevDay = day => utcDay(Date.parse(day + 'T00:00:00Z') - DAY);
+  const nextReset = now => Date.parse(utcDay(now) + 'T00:00:00Z') + DAY;
+
+  // A problem released today is the daily. Otherwise pick from the launch set (problems with no release date, auto-graded),
+  // in a fixed shuffled order per cycle, so every problem appears once before any repeats. The launch set never changes,
+  // so past dailies (and streaks) stay the same when new problems are added.
+  function daily(problems, day) {
+    const seed = +day.replace(/-/g, '');
+    let p = problems.find(x => x.release === day);
+    if (!p) {
+      const pool = problems.filter(x => !x.release && x.kind !== 'self');
+      const n = Math.floor(Date.parse(day + 'T00:00:00Z') / DAY);
+      p = shuffle(rng(1000 + Math.floor(n / pool.length)), pool)[n % pool.length];
+    }
+    return { problem: p, seed: p.fixed ? 0 : seed, day };
+  }
+
+  // Days in a row with a committed answer to that day's daily. Today not done yet doesn't break it.
+  function streak(log, problems, today) {
+    const done = new Set(log.map(e => `${utcDay(e.at)}|${e.pid}|${e.seed}`));
+    const did = day => { const d = daily(problems, day); return done.has(`${day}|${d.problem.id}|${d.seed}`); };
+    let day = did(today) ? today : prevDay(today), n = 0;
+    while (did(day)) { n++; day = prevDay(day); }
+    return n;
+  }
+
+  const api = { rng, TEMPLATES, parse, isCorrect, bankCheck, allProblems, utcDay, nextReset, daily, streak };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ergo = api;
 })(this);

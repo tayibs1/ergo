@@ -1,11 +1,9 @@
-<!-- Moved from career/03-projects/bending-spoons-drill-trainer/drafts on 2026-11-22. Named Ergo on 2026-11-22 ("Deduce" collided with an existing App Store logic app). -->
-
 # Roadmap
 
 ## v1 shipped (2026-11-22)
 New codebase in this folder. 7 generated templates (probability tables ×2, Bayes ×2, Monty Hall ×3) + 112 fixed bank problems, LeetCode-style list with search + difficulty/topic/status filters, per-variant permalinks (`#/p/3/<seed>`), commit-before-reveal, attempt log (localStorage). `node test.cjs` re-derives every answer by recount or Monte Carlo.
 The old 112-question bank is ported as fixed problems #8–119 (`build/` scripts still verify it, now emitting `bank.js`). The old app is tagged `v0-drill-trainer`.
-Not in v1: the old technique/method libraries and Puppeteer e2e suite (in the tag), spaced repetition, exam mode, live commit → mutation → commit mode, tracks, daily problem.
+Not in v1: the old technique/method libraries and Puppeteer e2e suite (in the tag), spaced repetition, exam mode, live commit → mutation → commit mode, tracks.
 
 **Goal:** be the place people go to get measurably better at reasoning under time pressure, the way LeetCode is for coding patterns.
 
@@ -27,7 +25,7 @@ Not in v1: the old technique/method libraries and Puppeteer e2e suite (in the ta
 - [x] **Problem list view** *(v1: topic, difficulty, status; no technique filter yet)*: filter by category, difficulty, technique and status (new / learning / mastered)
 - [ ] **Tracks**: curated sequences, e.g. "Probability fundamentals", "Logic puzzles 0→1", "Algorithms by hand", "Estimation"
 - [x] **Problem permalinks** (v1: `#/p/<num>/<seed>`) so single problems can be shared
-- [ ] **Daily problem**: same problem for everyone each day, chosen deterministically from the date
+- [x] **Daily problem** (2026-11-28): same problem for everyone each UTC day, countdown to the next, streaks, and counts-only totals after you answer. New problems release Mon/Wed/Fri (`build/bank_part3.py`, approved drafts only); other days cycle through the launch set
 
 **Done when:** you can pick "Medium probability problems I haven't mastered" in two clicks.
 
@@ -45,22 +43,21 @@ New categories:
 | Critical reasoning | assumption spotting, strengthen/weaken arguments |
 | Spatial and visual | grids, rotations, paths |
 
-### Priority from Glassdoor reports (2026-11-22, `05-companies/bending-spoons/glassdoor-digest.md`) [REPORTED]
-Build these **first**: they're what candidates actually report, ordered by how often they appear for Grad DS / AI SWE.
-| # | Family | Reported example → template idea | Mode |
+### Priority families
+Build these first: they are the formats timed reasoning tests and interviews most often use. Every problem is original; families, not copies.
+| # | Family | Template idea | Mode |
 |---|---|---|---|
-| 1 | **Conditional probability from tables** | two-way table (hens × eggs/week), "P(≥2 eggs)"; correlations table → joint/connected outcomes | generator: random table, computed answer |
-| 2 | **Bayes + binomial** | a binomial scenario feeding a Bayes update | generator |
-| 3 | **Classic puzzles + mutations** | Monty Hall and variants ("what if the host opens the other / doesn't know") | **live mode**: commit → mutation → commit |
-| 4 | EV / mean / variance / distributions / percentages | quick-fire stats | generator, timed |
-| 5 | **Pseudocode + bitwise reading** | "what does this output?", AND/OR/XOR tricks | generator (random code from templates, executed for the answer) |
-| 6 | Combinatorics / number-theory games | a game on prime factors over a subset of primes | hand-written + verifier |
-| 7 | Data/financial arithmetic from a table | compound interest from a rate table | generator |
-| 8 | **A/B-testing case** (DS final) | interpret a result: peeking, SRM, novelty effect, multiple variants | case mode: written answer + rubric |
-| 9 | Logic riddles (live rounds) | Wason, knights/knaves, position bias (our own 2026 Qs) | live mode |
-| 10 | System design (AI SWE only) | URL shortener: assumptions, ID encoding, endpoints | out of scope for v1, link out |
-- **Negative marking toggle:** one DS OA is negatively marked, so add a "no guessing" mode that scores wrong answers below blanks and trains calibrated skipping
-- **"Every live round opens with a puzzle":** a 5-minute warm-up mode, one puzzle, spoken-style answer, commit before the reveal (Frame-Commit-Revise)
+| 1 | Conditional probability from tables | random two-way table, computed answer | generator |
+| 2 | Bayes + binomial | a binomial run feeding a Bayes update | generator |
+| 3 | Classic puzzles + mutations | change one condition and re-ask | live mode: commit → mutation → commit |
+| 4 | EV / mean / variance / distributions | quick-fire stats | generator, timed |
+| 5 | Pseudocode + bitwise reading | "what does this output?", XOR/AND tricks | generator (code from templates, executed for the answer) |
+| 6 | Combinatorics / number-theory games | small games with a winning strategy | hand-written + verifier |
+| 7 | Data and money arithmetic from a table | multi-step growth, churn, rates | generator |
+| 8 | A/B-testing cases | interpret a result: peeking, sample-ratio mismatch, novelty | case mode: written answer + rubric |
+| 9 | Logic riddles | ordering, knights/knaves, selection tasks | live mode |
+- **Negative marking toggle:** a "no guessing" mode that scores wrong answers below blanks and trains calibrated skipping
+- **Warm-up mode:** one puzzle, spoken-style answer, commit before the reveal
 
 - [ ] A technique card for each new method
 - [ ] Contribution guide + a CI check that blocks unverified computable answers
