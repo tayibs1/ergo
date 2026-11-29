@@ -259,7 +259,7 @@
 
   // Days in a row with a committed answer to that day's daily. Today not done yet doesn't break it.
   function streak(log, problems, today) {
-    const done = new Set(log.map(e => `${utcDay(e.at)}|${e.pid}|${e.seed}`));
+    const done = new Set(log.filter(e => !isNaN(Date.parse(e.at))).map(e => `${utcDay(e.at)}|${e.pid}|${e.seed}`));
     const did = day => { const d = daily(problems, day); return done.has(`${day}|${d.problem.id}|${d.seed}`); };
     let day = did(today) ? today : prevDay(today), n = 0;
     while (did(day)) { n++; day = prevDay(day); }

@@ -105,11 +105,14 @@
 </div></header>
 <main class="wrap" id="app"><p class="muted">Loading…</p></main>
 <footer><div class="wrap"><a href="#/privacy">Privacy</a><a href="https://github.com/tayibs1/ergo">Source</a></div></footer>
-<script src="config.js"></script>
-<script src="bank.js"></script>
-<script src="gen.js"></script>
-<script src="feedback.js"></script>
+<!-- ?v= busts browser caches (GitHub Pages caches files for 10 min): bump it on every release so new pages never run with old scripts -->
+<script src="config.js?v=2"></script>
+<script src="bank.js?v=2"></script>
+<script src="gen.js?v=2"></script>
+<script src="feedback.js?v=2"></script>
 <script>
+// Never leave the page stuck on "Loading…": show what went wrong and how to recover.
+addEventListener('error', () => { const el = document.getElementById('app'); if (/Loading/.test(el.textContent)) el.innerHTML = '<h1>Something went wrong</h1><p class="muted">Ergo could not start. Reload the page (Ctrl+Shift+R). If it keeps happening, <a href="https://github.com/tayibs1/ergo/issues">report it</a>.</p>'; });
 const ALL = Ergo.allProblems(typeof BANK === 'undefined' ? [] : BANK);
 const today = () => Ergo.utcDay(Date.now());
 // shortcut: released set is fixed at page load; a tab left open past midnight UTC sees the new problem after a reload
