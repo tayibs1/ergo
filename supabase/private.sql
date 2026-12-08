@@ -11,6 +11,10 @@ create table if not exists public.private_problems (
 
 alter table public.private_problems enable row level security;
 
+-- Signed-in users may query the table at all (row-level security below still limits them to their own rows); guests
+-- get nothing. Needed when "grant API access to new tables" is off, as for attempts in schema.sql.
+grant select on public.private_problems to authenticated;
+
 -- Read: only your own rows. Signed-out visitors and every other account get an empty list.
 drop policy if exists "read own private problems" on public.private_problems;
 create policy "read own private problems" on public.private_problems for select using (auth.uid() = owner);
