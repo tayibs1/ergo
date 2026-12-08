@@ -195,11 +195,11 @@ add(C, 'Two players alternate removing 1, 2 or 3 stones from a pile of 21, and w
     'Find the losing positions', 300, opts=['Yes, the first player wins', 'No, the second player wins'],
     disp='Yes: take 1, leaving a multiple of 4')
 
-add(C, 'A fair coin is flipped until two heads appear in a row. What is the expected number of flips?',
+add('quant', 'A fair coin is flipped until two heads appear in a row. What is the expected number of flips?',
     'num', 6, 'Let E be the answer, A the state after one head.\nE = 1 + 0.5E + 0.5A, and A = 1 + 0.5(0) + 0.5E.\nSolving gives E = 6.\nSimulate to confirm: average over a million trials converges to 6.',
     'Set up state equations', 300, tol=0, disp='6 flips')
 
-add(C, 'You roll a fair six-sided die six times. What is the expected number of distinct faces seen, to two decimal places?',
+add('quant', 'You roll a fair six-sided die six times. What is the expected number of distinct faces seen, to two decimal places?',
     'num', 3.99, 'By linearity of expectation, each face appears with probability 1 - (5/6)^6.\nExpected distinct = 6 x (1 - (5/6)^6) = 3.99.\nLinearity works even though the events are dependent, which is what makes it powerful.',
     'Linearity of expectation', 300, tol=0.02, disp='3.99 faces')
 

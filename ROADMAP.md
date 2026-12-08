@@ -1,5 +1,8 @@
 # Roadmap
 
+## Update 2026-12-08
+7 new generated templates (#126–132: dice-game EV, empty boxes, choosing a group, mean/median/SD, code tracing, Nim, growth with churn), tracks, spaced-repetition review, progress by topic with a weekly pace chart, JSON export/import. 132 problems, 14 generated. Every new template is checked by an independent method (simulation, enumeration, game-tree search, running the code).
+
 ## v1 shipped (2026-11-22)
 New codebase in this folder. 7 generated templates (probability tables ×2, Bayes ×2, Monty Hall ×3) + 112 fixed bank problems, LeetCode-style list with search + difficulty/topic/status filters, per-variant permalinks (`#/p/3/<seed>`), commit-before-reveal, attempt log (localStorage). `node test.cjs` re-derives every answer by recount or Monte Carlo.
 The old 112-question bank is ported as fixed problems #8–119 (`build/` scripts still verify it, now emitting `bank.js`). The old app is tagged `v0-drill-trainer`.
@@ -12,9 +15,9 @@ Not in v1: the old technique/method libraries and Puppeteer e2e suite (in the ta
 ---
 
 ## Phase 0: Rename and reposition *(now, ~1 day)*
-- [ ] Rename the repo and update the GitHub Pages URL everywhere (CV, LinkedIn, README)
-- [ ] New README framing: LeetCode for reasoning
-- [ ] Rename the in-app title. Remove any company-specific wording
+- [x] Rename the repo and update the GitHub Pages URL in the README *(CV and LinkedIn: check)*
+- [x] New README framing: LeetCode for reasoning
+- [x] Rename the in-app title. Remove any company-specific wording
 - [ ] Generic exam presets ("60-min mixed reasoning", "probability sprint"). No presets named after an employer
 - [ ] Repo description + topics: `reasoning`, `logic-puzzles`, `spaced-repetition`, `interview-prep`
 
@@ -23,7 +26,7 @@ Not in v1: the old technique/method libraries and Puppeteer e2e suite (in the ta
 ## Phase 1: Structure like LeetCode *(~1–2 weeks)*
 - [~] **Difficulty tiers** (Easy / Medium / Hard) on every problem, set from target time and a measured solve rate *(v1: set by hand)*
 - [x] **Problem list view** *(v1: topic, difficulty, status; no technique filter yet)*: filter by category, difficulty, technique and status (new / learning / mastered)
-- [ ] **Tracks**: curated sequences, e.g. "Probability fundamentals", "Logic puzzles 0→1", "Algorithms by hand", "Estimation"
+- [x] **Tracks** (2026-12-08: seven, every problem in exactly one): curated sequences, e.g. "Probability fundamentals", "Logic puzzles 0→1", "Algorithms by hand", "Estimation"
 - [x] **Problem permalinks** (v1: `#/p/<num>/<seed>`) so single problems can be shared
 - [x] **Daily problem** (2026-11-28): same problem for everyone each UTC day, countdown to the next, streaks, and counts-only totals after you answer. New problems release Mon/Wed/Fri (`build/bank_part3.py`, approved drafts only); other days cycle through the launch set
 
@@ -63,17 +66,17 @@ Build these first: they are the formats timed reasoning tests and interviews mos
 - [ ] Contribution guide + a CI check that blocks unverified computable answers
 
 ## Phase 3: Infinite verified practice *(differentiator, ~2–4 weeks)*
-- [ ] **Procedurally generated variants**: problem templates with random parameters, answers computed by the same code. Practice never runs out, and you can't memorise the answer, only the method
-- [ ] Generator tests: every template is checked across thousands of seeds at build time (solvable, unique answer, within the difficulty band)
-- [ ] Spaced repetition schedules the *technique*, serving a fresh variant each time a card is due
+- [x] **Procedurally generated variants** (14 templates): problem templates with random parameters, answers computed by the same code. Practice never runs out, and you can't memorise the answer, only the method
+- [~] Generator tests *(15 seeds per template on every push, each answer re-derived a different way; not yet thousands)*: every template is checked across thousands of seeds at build time (solvable, unique answer, within the difficulty band)
+- [x] Spaced repetition (2026-12-08, Leitner boxes 1/3/7/14/30/60 days, from the attempt log) schedules the *technique*, serving a fresh variant each time a card is due
 
 **Done when:** a "Bayes with two tests" card shows a new, verified problem on every review.
 
 ## Phase 4: Measure improvement *(~2 weeks)*
-- [ ] **Personal pace curves**: time-to-correct per technique over weeks
-- [ ] **A "reasoning profile"**: strengths and weaknesses across techniques, with targeted drills
-- [ ] Export/import progress as a JSON file (cross-device without accounts)
-- [ ] **Privacy-friendly aggregate analytics** (e.g. page views and drill counts via a cookieless counter). Never answers or identities. Disclosed in the README
+- [~] **Personal pace curves** *(weekly pace overall + pace per topic; not yet per technique)*: time-to-correct per technique over weeks
+- [~] **A "reasoning profile"** *(by topic, weakest first, one click to practise)*: strengths and weaknesses across techniques, with targeted drills
+- [x] Export/import progress as a JSON file (cross-device without accounts)
+- [x] **Privacy-friendly aggregate analytics** (GoatCounter, 2026-11-28) (e.g. page views and drill counts via a cookieless counter). Never answers or identities. Disclosed in the README
 - [ ] Publish per-problem difficulty from aggregate solve rates, opt-in only
 
 **Done when:** I can show real numbers, e.g. "users who drill 10 days cut median solve time by X%."

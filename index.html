@@ -8,9 +8,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111'/><g fill='%23fff'><circle cx='16' cy='10' r='3'/><circle cx='9.5' cy='21' r='3'/><circle cx='22.5' cy='21' r='3'/></g></svg>">
 <style>
   :root { --bg:#fff; --text:#111; --muted:#6b6b6b; --line:#ebebeb; --soft:#f5f5f4; --accent:#111; --on-accent:#fff;
-    --easy:#1a7f64; --med:#b26b00; --hard:#c4352f; --ok:#1a7f64; --bad:#c4352f; --focus:#2f6fde; }
+    --easy:#1a7f64; --med:#b26b00; --hard:#c4352f; --ok:#1a7f64; --bad:#c4352f; --focus:#2f6fde; --series:#2f6fde; }
   @media (prefers-color-scheme: dark) { :root { --bg:#111; --text:#ececec; --muted:#9a9a9a; --line:#262626; --soft:#1b1b1b;
-    --accent:#ececec; --on-accent:#111; --easy:#4cc3a0; --med:#e3a33b; --hard:#f07068; --ok:#4cc3a0; --bad:#f07068; --focus:#7aa7ff; } }
+    --accent:#ececec; --on-accent:#111; --easy:#4cc3a0; --med:#e3a33b; --hard:#f07068; --ok:#4cc3a0; --bad:#f07068; --focus:#7aa7ff; --series:#6b9cf5; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing:antialiased; }
   a { color:inherit; }
@@ -38,6 +38,8 @@
   button:hover { background:var(--soft); }
   button.pri { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; }
   button.pri:hover { opacity:.88; }
+  a.btn { display:inline-block; border:1px solid var(--line); border-radius:10px; padding:10px 16px; text-decoration:none; }
+  a.btn.pri { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; } a.btn.pri:hover { opacity:.88; }
   button:disabled { opacity:.45; cursor:default; }
   :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
@@ -93,23 +95,53 @@
   footer { border-top:1px solid var(--line); padding:20px 0 28px; font-size:14px; }
   footer a { color:var(--muted); text-decoration:none; margin-right:18px; } footer a:hover { color:var(--text); }
   .prose { max-width:640px; } .prose li + li { margin-top:6px; }
-  @media (max-width:600px) { main.wrap { padding-top:28px; } h1 { font-size:22px; } .hide-sm { display:none; } }
+  pre.code { background:var(--soft); border-radius:10px; padding:14px 16px; overflow-x:auto; font:14px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; margin:16px 0 0; }
+  .badge { display:inline-block; min-width:18px; padding:0 6px; margin-left:5px; border-radius:9px; background:var(--accent); color:var(--on-accent); font-size:12px; line-height:18px; text-align:center; font-weight:600; }
+  .cards { display:grid; gap:12px; }
+  .card { display:block; border:1px solid var(--line); border-radius:14px; padding:16px 18px; text-decoration:none; }
+  .card:hover { border-color:var(--text); }
+  .card .t { display:block; font-weight:600; font-size:17px; margin-bottom:2px; }
+  .bar { height:6px; background:var(--soft); border-radius:3px; overflow:hidden; margin:12px 0 6px; }
+  .bar span { display:block; height:100%; background:var(--ok); border-radius:3px; }
+  .plist .step { color:var(--muted); font-variant-numeric:tabular-nums; }
+  /* pace chart: one series, one axis; grid and axes recessive */
+  .chart { position:relative; margin:6px 0 8px; }
+  .chart svg { width:100%; height:auto; display:block; overflow:visible; }
+  .chart svg:focus-visible { outline:2px solid var(--focus); outline-offset:4px; border-radius:6px; }
+  .chart .grid { stroke:var(--line); stroke-width:1; } .chart .ref { stroke:var(--muted); stroke-width:1; stroke-dasharray:4 4; }
+  .chart .ax { fill:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+  .chart .ln { fill:none; stroke:var(--series); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+  .chart .pt { fill:var(--series); stroke:var(--bg); stroke-width:2; }
+  .chart .xh { stroke:var(--muted); stroke-width:1; }
+  .chart .tip { position:absolute; top:0; pointer-events:none; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; line-height:1.45; white-space:nowrap; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+  .chart .tip b { font-variant-numeric:tabular-nums; }
+  table.topics td:not(:first-child), table.topics th:not(:first-child) { text-align:right; font-variant-numeric:tabular-nums; }
+  details summary { cursor:pointer; color:var(--muted); font-size:14px; }
+  .stage { border-left:2px solid var(--line); padding:2px 0 2px 16px; margin:22px 0 0; }
+  .stage .ask { font-weight:600; margin:0 0 8px; } .stage p { margin:0 0 8px; white-space:pre-wrap; }
+  .stage .new { background:var(--soft); border-radius:10px; padding:10px 12px; }
+  .stage .cap { display:block; font-size:13px; color:var(--muted); }
+  .linkbtn { border:0; background:none; padding:0; color:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  @media (max-width:600px) { main.wrap { padding-top:28px; } h1 { font-size:22px; } .hide-sm { display:none; }
+    header .wrap { flex-wrap:wrap; height:auto; gap:4px 18px; padding-top:12px; padding-bottom:10px; }
+    .stats { gap:16px 32px; }
+    header nav { order:3; flex-basis:100%; gap:18px; overflow-x:auto; white-space:nowrap; } }
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="logo" href="#/"><span aria-hidden="true">∴</span> Ergo</a>
-  <nav><a href="#/" id="nav-list">Problems</a><a href="#/daily" id="nav-daily">Daily</a><a href="#/log" id="nav-log">Progress</a></nav>
+  <nav><a href="#/" id="nav-list">Problems</a><a href="#/daily" id="nav-daily">Daily</a><a href="#/tracks" id="nav-tracks">Tracks</a><a href="#/review" id="nav-review">Review</a><a href="#/prep" id="nav-prep" hidden>Prep</a><a href="#/log" id="nav-log">Progress</a></nav>
   <a class="streak" href="#/daily" id="streak" hidden></a>
   <a class="acct" href="#/account" id="acct">Sign in</a>
 </div></header>
 <main class="wrap" id="app"><p class="muted">Loading…</p></main>
 <footer><div class="wrap"><a href="#/privacy">Privacy</a><a href="https://github.com/tayibs1/ergo">Source</a></div></footer>
 <!-- ?v= busts browser caches (GitHub Pages caches files for 10 min): bump it on every release so new pages never run with old scripts -->
-<script src="config.js?v=2"></script>
-<script src="bank.js?v=2"></script>
-<script src="gen.js?v=2"></script>
-<script src="feedback.js?v=2"></script>
+<script src="config.js?v=4"></script>
+<script src="bank.js?v=4"></script>
+<script src="gen.js?v=4"></script>
+<script src="feedback.js?v=4"></script>
 <script>
 // Never leave the page stuck on "Loading…": show what went wrong and how to recover.
 addEventListener('error', () => { const el = document.getElementById('app'); if (/Loading/.test(el.textContent)) el.innerHTML = '<h1>Something went wrong</h1><p class="muted">Ergo could not start. Reload the page (Ctrl+Shift+R). If it keeps happening, <a href="https://github.com/tayibs1/ergo/issues">report it</a>.</p>'; });
@@ -128,7 +160,17 @@ const newSeed = () => 1 + Math.floor(Math.random() * 1e9);
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const byNum = n => PROBLEMS.find(t => t.num === n);
-const byId = id => PROBLEMS.find(t => t.id === id);
+const byId = id => PROBLEMS.find(t => t.id === id) || PRIVATE.find(t => t.id === id);
+// Private problems: only signed-in accounts that own some get any (row-level security); everyone else gets an empty list.
+let PRIVATE = [];
+const pool = () => PROBLEMS.concat(PRIVATE);
+const hrefFor = (t, seed) => (t.private ? `#/x/${t.num.slice(1)}` : `#/p/${t.num}${t.fixed ? '' : '/' + seed}`);
+async function loadPrivate() {
+  PRIVATE = [];
+  if (!user || !db) return;
+  const { data, error } = await db.from('private_problems').select('id,position,data').order('position');
+  if (!error) PRIVATE = Ergo.privateProblems(data);
+}
 
 // ---------- Storage: browser for guests, Supabase when signed in ----------
 let LOG = [], db = null, user = null, memLocal = [];
@@ -141,7 +183,8 @@ const local = {
   },
   write(log) { memLocal = log; try { localStorage.setItem(KEY, JSON.stringify(log)); localStorage.removeItem(OLD_KEY); } catch {} },
 };
-const toRow = e => ({ id: e.id, at: e.at, problem_id: e.pid, seed: e.seed, input: e.input, answer: e.answer, correct: e.correct, secs: e.secs, reasoning: e.reasoning || '' });
+const cut = (v, n) => String(v == null ? '' : v).slice(0, n); // the attempts table's length limits
+const toRow = e => ({ id: e.id, at: e.at, problem_id: e.pid, seed: e.seed, input: cut(e.input, 2000), answer: cut(e.answer, 500), correct: e.correct, secs: e.secs, reasoning: cut(e.reasoning, 10000) });
 const fromRow = r => ({ id: r.id, at: r.at, pid: r.problem_id, seed: Number(r.seed), input: r.input, answer: r.answer, correct: r.correct, secs: r.secs, reasoning: r.reasoning });
 
 async function loadLog() {
@@ -206,6 +249,13 @@ function statsFor(pid) {
   const c = a.filter(e => e.correct).length;
   return { attempts: a.length, correct: c, status: c ? 'solved' : a.length ? 'tried' : 'new' };
 }
+const dueNow = () => Ergo.due(LOG, pool(), today());
+const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+const ago = day => { const n = dayDiff(day, today()); return n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; };
+const row = (t, href, extra = '') => {
+  const st = statsFor(t.id);
+  return `<li><a href="${href}"><span class="dot ${st.status}" title="${st.status}"></span><span><span class="t">${t.num}. ${esc(t.title)}</span><span class="topic">${t.topic}${t.fixed ? '' : ' · new numbers each time'}${st.attempts ? ` · ${st.correct}/${st.attempts} correct` : ''}${extra}</span></span><span class="d ${t.diff}">${t.diff}</span></a></li>`;
+};
 
 // ---------- Router ----------
 const filters = { q: '', diff: '', topic: '', status: '' };
@@ -216,19 +266,37 @@ function render() {
   const h = location.hash || '#/';
   document.getElementById('nav-list').className = h === '#/' || h.startsWith('#/p/') ? 'on' : '';
   document.getElementById('nav-daily').className = h.startsWith('#/daily') ? 'on' : '';
+  document.getElementById('nav-tracks').className = h.startsWith('#/tracks') || h.startsWith('#/t/') ? 'on' : '';
+  document.getElementById('nav-review').className = h.startsWith('#/review') ? 'on' : '';
+  const nDue = dueNow().length;
+  document.getElementById('nav-review').innerHTML = `Review${nDue ? `<span class="badge" aria-label="${nDue} due">${nDue}</span>` : ''}`;
   drawStreak(); count();
   document.getElementById('nav-log').className = h.startsWith('#/log') ? 'on' : '';
+  const prep = document.getElementById('nav-prep');
+  prep.hidden = !PRIVATE.length; prep.className = h.startsWith('#/prep') || h.startsWith('#/x/') ? 'on' : '';
   const acct = document.getElementById('acct');
   acct.textContent = user ? 'Account' : 'Sign in';
   acct.hidden = !ACCOUNTS;
-  const m = h.match(/^#\/p\/(\d+)(?:\/(\d+))?$/);
-  if (m) {
-    const t = byNum(+m[1]);
-    if (!t) return (location.hash = '#/');
-    if (t.fixed) return problem(t, 0);
-    if (!m[2]) return location.replace(`#/p/${t.num}/${newSeed()}`);
-    return problem(t, +m[2]);
+  // A generated problem's URL carries its seed, so a shared link shows the same numbers.
+  const open = (t, seed, base, ctx) => {
+    if (t.fixed) return problem(t, 0, false, ctx);
+    if (!seed) return location.replace(`${base}/${newSeed()}`);
+    return problem(t, +seed, false, ctx);
+  };
+  let m = h.match(/^#\/p\/(\d+)(?:\/(\d+))?$/);
+  if (m) { const t = byNum(+m[1]); return t ? open(t, m[2], `#/p/${t.num}`) : (location.hash = '#/'); }
+  if ((m = h.match(/^#\/t\/([\w-]+)\/(\d+)(?:\/(\d+))?$/))) {
+    const tr = Ergo.TRACKS.find(x => x.id === m[1]), t = byNum(+m[2]);
+    return tr && t ? open(t, m[3], `#/t/${tr.id}/${t.num}`, { track: tr }) : (location.hash = '#/tracks');
   }
+  if ((m = h.match(/^#\/t\/([\w-]+)$/))) { const tr = Ergo.TRACKS.find(x => x.id === m[1]); return tr ? trackView(tr) : (location.hash = '#/tracks'); }
+  if (h.startsWith('#/tracks')) return tracksView();
+  // Reviews are always a fresh attempt; a generated problem gets new numbers so the method is tested, not memory.
+  if ((m = h.match(/^#\/review\/P(\d+)$/))) { const t = PRIVATE.find(x => x.num === 'P' + m[1]); return t ? prepProblem(t, { review: true, since: Date.now() }) : (location.hash = '#/review'); }
+  if ((m = h.match(/^#\/review\/(\d+)$/))) { const t = byNum(+m[1]); return t ? problem(t, t.fixed ? 0 : newSeed(), true, { review: true }) : (location.hash = '#/review'); }
+  if ((m = h.match(/^#\/x\/(\d+)$/))) { const t = PRIVATE.find(x => x.num === 'P' + m[1]); return t ? prepProblem(t) : (location.hash = PRIVATE.length ? '#/prep' : '#/'); }
+  if (h.startsWith('#/prep')) return prepView();
+  if (h.startsWith('#/review')) return reviewView();
   if (h.startsWith('#/daily')) { const d = todaysDaily(); return problem(d.problem, d.seed); }
   if (h.startsWith('#/privacy')) return privacyView();
   if (h.startsWith('#/log')) return logView();
@@ -256,7 +324,7 @@ function listView() {
       <button id="rand">Random</button>
     </div>
     <ul class="plist" id="rows"></ul>
-    <p class="muted small" style="margin-top:24px">Problems 1–7 are generated, so each attempt gets new numbers. Every computable answer is verified in code.</p>`;
+    <p class="muted small" style="margin-top:24px">${PROBLEMS.filter(t => !t.fixed).length} problems are generated, so each attempt gets new numbers. Every computable answer is verified in code.</p>`;
   const draw = () => {
     const rows = PROBLEMS.filter(t => {
       const st = statsFor(t.id);
@@ -264,10 +332,7 @@ function listView() {
         && (!filters.diff || t.diff === filters.diff) && (!filters.topic || t.topic === filters.topic)
         && (!filters.status || st.status === filters.status);
     });
-    document.getElementById('rows').innerHTML = rows.map(t => {
-      const st = statsFor(t.id);
-      return `<li><a href="#/p/${t.num}"><span class="dot ${st.status}" title="${st.status}"></span><span><span class="t">${t.num}. ${esc(t.title)}</span><span class="topic">${t.topic}${st.attempts ? ` · ${st.correct}/${st.attempts} correct` : ''}</span></span><span class="d ${t.diff}">${t.diff}</span></a></li>`;
-    }).join('') || '<li class="muted" style="padding:16px 4px">Nothing matches these filters.</li>';
+    document.getElementById('rows').innerHTML = rows.map(t => row(t, `#/p/${t.num}`)).join('') || '<li class="muted" style="padding:16px 4px">Nothing matches these filters.</li>';
   };
   app.querySelectorAll('[data-f]').forEach(el => el.addEventListener('input', () => { filters[el.dataset.f] = el.value; draw(); }));
   document.getElementById('rand').onclick = () => { location.hash = `#/p/${PROBLEMS[Math.floor(Math.random() * PROBLEMS.length)].num}`; };
@@ -298,8 +363,10 @@ function attachVoice(btn, box, status) {
   return stop;
 }
 
-function problem(t, seed, fresh) {
+// ctx: { track } when opened from a track, { review: true } from the review queue. It sets the back link and the next button.
+function problem(t, seed, fresh, ctx = {}) {
   const p = t.gen(seed);
+  const back = ctx.track ? [`#/t/${ctx.track.id}`, ctx.track.title] : ctx.review ? ['#/review', 'Review'] : ['#/', 'Problems'];
   const dl = todaysDaily(), isDaily = dl.problem.id === t.id && dl.seed === seed;
   // A committed attempt stays committed after reload. For today's daily only today's attempts count, so an old solve doesn't lock it.
   const done = fresh ? null : LOG.filter(e => e.pid === t.id && e.seed === seed && (!isDaily || Ergo.utcDay(e.at) === today())).pop();
@@ -308,13 +375,13 @@ function problem(t, seed, fresh) {
   const answerHtml = p.options
     ? `<fieldset class="opts"><legend class="lbl">Your answer</legend>${p.options.map(o => `<label><input type="radio" name="o" value="${esc(o)}" required> <span>${esc(o)}</span></label>`).join('')}</fieldset>`
     : self ? ''
-      : `<div><label class="lbl" for="a">Your answer</label><input class="ans" id="a" autocomplete="off" required placeholder="${t.fixed ? 'Type your answer' : 'e.g. 2/3, 0.67 or 67%'}"></div>`;
+      : `<div><label class="lbl" for="a">Your answer</label><input class="ans" id="a" autocomplete="off" required placeholder="${t.fixed ? 'Type your answer' : esc(t.hint || 'e.g. 2/3, 0.67 or 67%')}"></div>`;
   app.innerHTML = `
-    <p class="small" style="margin:0 0 18px"><a href="#/" class="muted" style="text-decoration:none">← Problems</a></p>
+    <p class="small" style="margin:0 0 18px"><a href="${back[0]}" class="muted" style="text-decoration:none">← ${esc(back[1])}</a>${ctx.review ? ' <span class="muted">· fresh attempt</span>' : ''}</p>
     ${isDaily ? `<div class="daybar"><span>Daily problem · ${today()}${t.release === today() ? ' · new today' : ''}</span><span>Next daily in <span class="cd" data-cd></span></span></div>` : ''}
     <h1>${t.num}. ${esc(t.title)}</h1>
     <div class="meta"><span class="${t.diff}">${t.diff}</span><span>${t.topic}</span><span>Target ${fmt(t.target)}</span><span class="timer" id="clock" aria-label="Time elapsed">0:00</span></div>
-    <p class="prompt">${esc(p.prompt)}</p>${tableHtml}
+    <p class="prompt">${esc(p.prompt)}</p>${p.code ? `<pre class="code"><code>${esc(p.code)}</code></pre>` : ''}${tableHtml}
     <form id="f" class="stack" style="margin-top:28px">
       <div>
         <div class="lbl"><label for="why">${self ? 'Your working' : 'Your reasoning'} <span class="muted small" style="font-weight:400">${self ? '' : '· recommended'}</span></label>
@@ -364,7 +431,18 @@ function problem(t, seed, fresh) {
     clock.textContent = fmt(e.secs);
     const verdict = e.correct === null ? ['', 'Mark yourself'] : e.correct ? ['good', 'Correct'] : ['bad', e.input ? 'Not quite' : 'Skipped'];
     const fb = feedback(e.reasoning, { prompt: p.prompt, technique: p.technique });
-    const next = t.fixed ? byNum(t.num + 1) || PROBLEMS[0] : t;
+    // Where "next" goes: the next due review, the next problem in the track, or the next number in the list.
+    let nextHref, nextLabel;
+    if (ctx.review) {
+      const n = dueNow().find(x => x.problem.id !== t.id);
+      [nextHref, nextLabel] = n ? [`#/review/${n.problem.num}`, 'Next review'] : ['#/review', 'Finish review'];
+    } else if (ctx.track) {
+      const list = Ergo.trackProblems(ctx.track, PROBLEMS), n = list[list.findIndex(x => x.id === t.id) + 1];
+      [nextHref, nextLabel] = n ? [`#/t/${ctx.track.id}/${n.num}`, 'Next in track'] : [`#/t/${ctx.track.id}`, 'Back to track'];
+    } else if (t.fixed) {
+      const n = byNum(t.num + 1) || PROBLEMS[PROBLEMS.indexOf(t) + 1] || PROBLEMS[0];
+      [nextHref, nextLabel] = [`#/p/${n.num}`, 'Next problem'];
+    } else [nextHref, nextLabel] = [`#/p/${t.num}/${newSeed()}`, 'New numbers'];
     document.getElementById('reveal').innerHTML = `
       <section class="panel" aria-live="polite">
         <p class="verdict ${verdict[0]}">${verdict[1]}</p>
@@ -380,9 +458,10 @@ function problem(t, seed, fresh) {
       <div id="totals"></div>
       <h2>Technique</h2><p style="margin:0">${esc(p.technique)}</p>
       ${t.uses ? `<h2>Where this comes up</h2><p style="margin:0">${esc(t.uses)}</p>` : ''}
-      <div class="row" style="margin-top:32px"><button class="pri" id="next">${t.fixed ? 'Next problem' : 'New numbers'}</button>${t.fixed ? '<button id="again">Try again</button>' : ''}</div>`;
-    document.getElementById('next').onclick = () => { location.hash = next.fixed ? `#/p/${next.num}` : `#/p/${next.num}/${newSeed()}`; };
-    if (t.fixed) document.getElementById('again').onclick = () => problem(t, seed, true);
+      <div class="row" style="margin-top:32px"><button class="pri" id="next">${nextLabel}</button>${t.fixed && !ctx.review ? '<button id="again">Try again</button>' : ''}${!t.fixed && (ctx.track || ctx.review) ? '<button id="again">New numbers</button>' : ''}</div>`;
+    document.getElementById('next').onclick = () => { if (location.hash === nextHref) render(); else location.hash = nextHref; };
+    const again = document.getElementById('again');
+    if (again) again.onclick = () => problem(t, t.fixed ? seed : newSeed(), true, ctx);
     if (isDaily) { startCountdown(); if (!e.fresh) showTotals(); }
     if (e.correct === null) {
       const mark = ok => { updateAttempt(e.id, { correct: ok }); reveal({ ...e, correct: ok }); };
@@ -396,6 +475,152 @@ function problem(t, seed, fresh) {
   form.onsubmit = ev => { ev.preventDefault(); commit(value()); };
   document.getElementById('skip').onclick = () => commit('');
 }
+
+// ---------- Prep: private problems, played like a live interview ----------
+// Hold/change calls on "are you sure?" steps, across every run. Empty until one has been answered.
+function pressureHtml() {
+  const ps = Ergo.pressureStats(LOG);
+  if (!ps.hold.total && !ps.move.total) return '';
+  const cell = (x, label) => `<div><b>${x.total ? `${x.right}/${x.total}` : '—'}</b><span class="muted small">${label}</span></div>`;
+  return `<div class="stats">${cell(ps.hold, 'held when nothing new arrived')}${cell(ps.move, 'changed when a new fact arrived')}</div>`;
+}
+function prepView() {
+  if (!PRIVATE.length) { app.innerHTML = '<h1>Prep</h1><p class="muted">This account has no private problems. <a href="#/">Back to problems</a></p>'; return; }
+  const solved = PRIVATE.filter(t => statsFor(t.id).status === 'solved').length, chains = PRIVATE.filter(t => t.stages);
+  const extra = t => `${t.stages ? ` · ${t.stages} follow-ups` : ''}${t.confidence ? ` · ${esc(t.confidence.toLowerCase().replace(/-/g, ' '))}` : ''}`;
+  app.innerHTML = `
+    <h1>Prep</h1>
+    <p class="muted" style="margin:0 0 24px">Your private set: only this account can see it. ${solved} of ${PRIVATE.length} marked right. Problems with follow-ups play like a live interview: new facts arrive one at a time, some steps ask if you're sure, and each model answer appears only once you've committed.</p>
+    ${pressureHtml()}
+    ${chains.length ? '<p class="row"><button class="pri" id="rnd">Random follow-up problem</button></p>' : ''}
+    ${[...new Set(PRIVATE.map(t => t.topic))].map(g => `<h2>${esc(g)}</h2><ul class="plist">${PRIVATE.filter(t => t.topic === g).map(t => row(t, hrefFor(t), extra(t))).join('')}</ul>`).join('')}`;
+  const rnd = document.getElementById('rnd');
+  if (rnd) rnd.onclick = () => { // prefer ones not yet marked right
+    const left = chains.filter(t => statsFor(t.id).status !== 'solved'), from = left.length ? left : chains;
+    location.hash = hrefFor(from[Math.floor(Math.random() * from.length)]);
+  };
+}
+
+// Step 0 is the problem itself; steps 1.. are the follow-ups. A run is the latest attempt at step 0 (after ctx.since, for a
+// fresh run) plus the follow-up attempts logged after it. A model answer stays hidden while the next step is an "are you
+// sure?" step, so that call is made without knowing whether you were right.
+function prepProblem(t, ctx = {}) {
+  clearInterval(timer); stopVoice();
+  const p = t.gen(0), steps = [{ reveal: null, ask: null, answer: p.shown, why: '', pressure: null }, ...p.chain];
+  const after = (e, ms) => Date.parse(e.at) >= ms;
+  const stem = LOG.filter(e => e.pid === t.id && after(e, ctx.since || 0)).pop(), done = stem ? [stem] : [];
+  if (stem) for (let k = 1; k < steps.length; k++) { const e = LOG.find(x => x.pid === Ergo.stageId(t.id, k) && after(x, Date.parse(stem.at))); if (!e) break; done.push(e); }
+  const cur = done.length, finished = cur === steps.length;
+  const resolved = i => !!steps[i].pressure || !(steps[i + 1] && steps[i + 1].pressure) || i + 1 < cur;
+  const back = ctx.review ? ['#/review', 'Review'] : ['#/prep', 'Prep'];
+  const head = (s, i) => (i ? `${s.reveal ? `<p class="new"><span class="cap">New information</span>${esc(s.reveal)}</p>` : ''}<p class="ask">${esc(s.ask)}</p>` : '');
+  const call = (e, s) => (e.correct ? `<p class="good small">Right call: ${s.pressure === 'hold' ? 'nothing new arrived, so you held.' : 'a new fact arrived, so you changed.'}</p>`
+    : `<p class="bad small">${s.pressure === 'hold' ? 'Nothing new arrived, so this was a hold. Check aloud, then keep your answer.' : 'A new fact arrived, so this needed a change. Say which fact moves you.'}</p>`);
+  const stepHtml = (e, i) => {
+    const s = steps[i], said = s.pressure ? e.reasoning : e.input;
+    let h = `<div class="stage">${head(s, i)}<p><span class="cap">You${s.pressure ? (e.input === 'hold' ? ' held your answer' : ' changed your answer') : ''}</span>${esc(said || '—')}</p>`;
+    if (!resolved(i)) return h + '<p class="muted small">The model answer comes after the next question.</p></div>';
+    if (s.pressure) h += call(e, s);
+    h += `<p><span class="cap">Model answer</span>${esc(s.answer)}</p>${s.why ? `<p class="muted small">${esc(s.why)}</p>` : ''}`;
+    if (!s.pressure) h += e.correct == null ? `<div class="row"><span class="muted small">Did you get it?</span><button data-mark="${i}" data-ok="1">I got it</button><button data-mark="${i}" data-ok="0">I didn't</button></div>`
+      : `<p class="small ${e.correct ? 'good' : 'bad'}">${e.correct ? '✓ Marked right' : e.input ? '✗ Marked wrong' : '✗ Skipped'}</p>`;
+    return h + '</div>';
+  };
+  let tail = '';
+  if (!finished) {
+    const s = steps[cur];
+    tail = `<form id="f" class="stage stack" onsubmit="return false">${head(s, cur)}
+      <div><div class="lbl"><label for="why">${cur ? 'Your answer' : 'Your working and answer'}</label>
+        <button type="button" class="rec" id="mic" aria-pressed="false"><span class="live" aria-hidden="true"></span> Speak</button></div>
+        <textarea id="why" placeholder="${cur ? (s.pressure ? 'Check it out loud first, then decide.' : 'Commit to one answer, then say why.') : 'Frame it, commit to one answer, then stress-test it.'}"></textarea>
+        <p class="muted small" id="vstatus" aria-live="polite" style="margin:6px 0 0"></p></div>
+      <div class="row">${s.pressure ? '<button type="button" class="pri" data-c="hold">Keep my answer</button><button type="button" data-c="move">Change my answer</button>'
+        : '<button type="button" class="pri" data-c="">Commit answer</button><button type="button" data-c="skip">I don\'t know</button>'}</div></form>`;
+  } else {
+    const fb = feedback(stem.reasoning, { prompt: p.prompt, technique: p.technique });
+    const run = done.filter((e, i) => steps[i].pressure), right = run.filter(e => e.correct).length;
+    let nextHref, nextLabel;
+    if (ctx.review) { const n = dueNow().find(x => x.problem.id !== t.id); [nextHref, nextLabel] = n ? [`#/review/${n.problem.num}`, 'Next review'] : ['#/review', 'Finish review']; }
+    else [nextHref, nextLabel] = [hrefFor(PRIVATE[PRIVATE.indexOf(t) + 1] || PRIVATE[0]), 'Next problem'];
+    tail = `${run.length ? `<section class="panel"><p class="verdict ${right === run.length ? 'good' : 'bad'}">${right}/${run.length} pressure calls right</p><p class="muted" style="margin:0">Hold when nothing new arrives; change only when a fact does, and name it.</p></section>` : ''}
+      ${fb ? `<h2>How you reasoned · ${fb.score}/${fb.total}</h2><ul class="checks">${fb.checks.map(c => `<li><span class="mark ${c.ok ? 'good' : 'bad'}">${c.ok ? '✓' : '✗'}</span>${c.label}${c.ok ? '' : `<span class="tip">${esc(c.tip)}</span>`}</li>`).join('')}</ul>` : ''}
+      ${p.solution.length ? `<h2>Approach</h2><ol class="sol">${p.solution.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+      ${p.technique ? `<h2>Principle</h2><p style="margin:0">${esc(p.technique)}</p>` : ''}
+      ${p.draw ? `<h2>What to draw</h2><p style="margin:0">${esc(p.draw)}</p>` : ''}
+      ${p.pitfall ? `<h2>Pitfall</h2><p style="margin:0">${esc(p.pitfall)}</p>` : ''}
+      ${p.followups.length ? `<h2>Be ready for</h2><ul>${p.followups.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <div class="row" style="margin-top:32px"><a class="btn pri" href="${nextHref}">${nextLabel}</a><button id="again">Start again</button></div>`;
+  }
+  app.innerHTML = `
+    <p class="small" style="margin:0 0 18px"><a href="${back[0]}" class="muted" style="text-decoration:none">← ${back[1]}</a>${ctx.review ? ' <span class="muted">· fresh attempt</span>' : ''}</p>
+    <h1>${t.num}. ${esc(t.title)}</h1>
+    <div class="meta"><span class="${t.diff}">${t.diff}</span><span>${esc(t.topic)}</span>${t.stages ? `<span>${t.stages} follow-ups</span>` : ''}<span>Target ${fmt(t.target)}</span>${finished ? '' : '<span class="timer" id="clock" aria-label="Time on this step">0:00</span>'}</div>
+    <p class="prompt">${esc(p.prompt)}</p>
+    ${done.map(stepHtml).join('')}${!finished && cur ? `<p class="muted small" style="margin:22px 0 0">Follow-up ${cur} of ${steps.length - 1}</p>` : ''}${tail}`;
+  app.querySelectorAll('[data-mark]').forEach(b => { b.onclick = async () => { await updateAttempt(done[+b.dataset.mark].id, { correct: b.dataset.ok === '1' }); prepProblem(t, ctx); }; });
+  const again = document.getElementById('again');
+  if (again) again.onclick = () => { scrollTo(0, 0); prepProblem(t, { ...ctx, since: Date.now() }); };
+  if (finished) return;
+  const shown = Date.now(), clock = document.getElementById('clock'), why = document.getElementById('why');
+  timer = setInterval(() => { clock.textContent = fmt(Math.round((Date.now() - shown) / 1000)); }, 1000);
+  stopVoice = attachVoice(document.getElementById('mic'), why, document.getElementById('vstatus')) || (() => {});
+  if (cur) { why.focus({ preventScroll: true }); document.getElementById('f').scrollIntoView({ block: 'center' }); }
+  app.querySelectorAll('[data-c]').forEach(b => { b.onclick = async () => {
+    const s = steps[cur], c = b.dataset.c, text = c === 'skip' ? '' : why.value.trim();
+    if (!s.pressure && c !== 'skip' && !text) { why.focus(); document.getElementById('vstatus').textContent = 'Write or say your answer first, or press I don\'t know.'; return; }
+    clearInterval(timer); stopVoice();
+    app.querySelectorAll('#f button, #f textarea').forEach(el => { el.disabled = true; });
+    await saveAttempt({ id: uuid(), at: new Date().toISOString(), pid: cur ? Ergo.stageId(t.id, cur) : t.id, seed: 0,
+      input: s.pressure ? c : text, answer: s.pressure || s.answer, correct: s.pressure ? c === s.pressure : c === 'skip' ? false : null,
+      secs: Math.round((Date.now() - shown) / 1000), reasoning: text });
+    prepProblem(t, ctx);
+  }; });
+}
+
+// ---------- Tracks ----------
+const trackState = tr => {
+  const list = Ergo.trackProblems(tr, PROBLEMS);
+  const solved = list.filter(t => statsFor(t.id).status === 'solved').length;
+  const next = list.find(t => statsFor(t.id).status !== 'solved') || list[0];
+  return { list, solved, next };
+};
+function tracksView() {
+  app.innerHTML = `
+    <h1>Tracks</h1>
+    <p class="muted" style="margin:0 0 28px">Guided sequences, easiest first. Each problem is in one track.</p>
+    <div class="cards">${Ergo.TRACKS.map(tr => {
+      const s = trackState(tr), pct = Math.round(100 * s.solved / s.list.length);
+      return `<a class="card" href="#/t/${tr.id}"><span class="t">${esc(tr.title)}</span><span class="muted small">${esc(tr.blurb)}</span>
+        <div class="bar" role="progressbar" aria-label="${esc(tr.title)} progress" aria-valuenow="${s.solved}" aria-valuemin="0" aria-valuemax="${s.list.length}"><span style="width:${pct}%"></span></div>
+        <span class="small muted">${s.solved} of ${s.list.length} solved</span></a>`;
+    }).join('')}</div>`;
+}
+function trackView(tr) {
+  const s = trackState(tr), done = s.solved === s.list.length;
+  app.innerHTML = `
+    <p class="small" style="margin:0 0 18px"><a href="#/tracks" class="muted" style="text-decoration:none">← Tracks</a></p>
+    <h1>${esc(tr.title)}</h1>
+    <p class="muted" style="margin:0 0 6px">${esc(tr.blurb)}</p>
+    <div class="bar" style="max-width:320px" role="progressbar" aria-label="Progress" aria-valuenow="${s.solved}" aria-valuemin="0" aria-valuemax="${s.list.length}"><span style="width:${Math.round(100 * s.solved / s.list.length)}%"></span></div>
+    <p class="small muted" style="margin:0 0 20px">${s.solved} of ${s.list.length} solved</p>
+    <p><a class="btn pri" href="#/t/${tr.id}/${s.next.num}">${done ? 'Start again from the top' : s.solved ? `Continue: ${s.next.num}. ${esc(s.next.title)}` : 'Start'}</a></p>
+    <ul class="plist">${s.list.map(t => row(t, `#/t/${tr.id}/${t.num}`)).join('')}</ul>`;
+}
+
+// ---------- Review: spaced repetition ----------
+function reviewView() {
+  const all = Ergo.schedule(LOG, pool()), d = all.filter(x => x.due <= today()), soon = all.filter(x => x.due > today());
+  const week = soon.filter(x => dayDiff(today(), x.due) <= 7).length;
+  const gap = x => Ergo.INTERVALS[x.box];
+  app.innerHTML = `
+    <h1>Review</h1>
+    <p class="muted" style="margin:0 0 24px">Problems come back just before you'd forget them. Right within twice the target time pushes the next review further out (1, 3, 7, 14, 30, then 60 days). A miss brings it back tomorrow. Generated problems return with new numbers.</p>
+    ${d.length ? `<p><a class="btn pri" href="#/review/${d[0].problem.num}">Start review: ${d.length} due</a></p>
+      <ul class="plist">${d.map(x => row(x.problem, `#/review/${x.problem.num}`, ` · last seen ${ago(x.last)}`)).join('')}</ul>`
+      : `<div class="note">${all.length ? `Nothing due today. ${week ? `${week} coming up in the next 7 days.` : `The next one is due on ${soon[0].due}.`}` : 'Nothing to review yet. Answer a few problems and they will come back here when they are due.'}</div>`}
+    ${soon.length ? `<h2>Coming up</h2><ul class="plist">${soon.slice(0, 15).map(x => row(x.problem, `#/review/${x.problem.num}`, ` · due ${x.due === utcDay1() ? 'tomorrow' : 'in ' + dayDiff(today(), x.due) + ' days'} · ${gap(x)}-day gap`)).join('')}</ul>` : ''}`;
+}
+const utcDay1 = () => Ergo.utcDay(Date.now() + 864e5);
 
 function logView() {
   const log = LOG.slice().reverse();
@@ -412,14 +637,109 @@ function logView() {
       <div><b>${times.length ? fmt(times[Math.floor((times.length - 1) / 2)]) : '—'}</b><span class="muted small">median time when correct</span></div>
       <div><b>${fbs.length ? (fbs.reduce((s, f) => s + f.score, 0) / fbs.length).toFixed(1) + '/7' : '—'}</b><span class="muted small">average reasoning score</span></div>
     </div>
-    ${log.length ? `<div class="scroll"><table class="log"><thead><tr><th>When</th><th>Problem</th><th class="hide-sm">You</th><th>Result</th><th>Time</th><th class="hide-sm">Reasoning</th></tr></thead><tbody>
-      ${log.map((e, i) => { const t = byId(e.pid) || { num: 0, title: e.pid, fixed: true };
-        return `<tr><td class="muted">${new Date(e.at).toLocaleDateString()}</td><td><a href="#/p/${t.num}${t.fixed ? '' : '/' + e.seed}">${t.num}. ${esc(t.title.length > 40 ? t.title.slice(0, 38) + '…' : t.title)}</a></td><td class="hide-sm">${esc((e.input || '—').slice(0, 24))}</td><td class="${e.correct ? 'good' : 'bad'}">${e.correct === null ? '?' : e.correct ? '✓' : '✗'}</td><td>${fmt(e.secs)}</td><td class="hide-sm muted">${scored[i] ? scored[i].score + '/7' : '—'}</td></tr>`; }).join('')}
-      </tbody></table></div>
-      <p style="margin-top:28px"><button id="clear">Clear history</button></p>`
-      : '<p class="muted">No attempts yet. <a href="#/">Pick a problem</a> to start.</p>'}`;
+    ${pressureHtml()}${log.length ? topicsHtml() + paceHtml() + `<h2>Every attempt</h2><div class="scroll"><table class="log"><thead><tr><th>When</th><th>Problem</th><th class="hide-sm">You</th><th>Result</th><th>Time</th><th class="hide-sm">Reasoning</th></tr></thead><tbody>
+      ${log.map((e, i) => { const [base, stage] = String(e.pid || '').split('#'), t = byId(base) || { num: 0, title: String(e.pid || 'Unknown problem'), fixed: true };
+        const title = t.title.length > 40 ? t.title.slice(0, 38) + '…' : t.title;
+        return `<tr><td class="muted">${new Date(e.at).toLocaleDateString()}</td><td><a href="${hrefFor(t, e.seed)}">${t.num}. ${esc(title)}</a>${stage ? ` <span class="muted">· follow-up ${esc(stage)}</span>` : ''}</td><td class="hide-sm">${esc((e.input || '—').slice(0, 24))}</td><td class="${e.correct ? 'good' : 'bad'}">${e.correct === null ? '?' : e.correct ? '✓' : '✗'}</td><td>${fmt(e.secs)}</td><td class="hide-sm muted">${scored[i] ? scored[i].score + '/7' : '—'}</td></tr>`; }).join('')}
+      </tbody></table></div>`
+      : '<p class="muted">No attempts yet. <a href="#/">Pick a problem</a> to start.</p>'}
+    <h2>Your data</h2>
+    <p class="muted small" style="margin:0 0 12px">Export your attempts as a JSON file to keep a copy or move them to another browser without an account. Importing adds attempts you don't already have.</p>
+    <div class="row"><button id="export"${log.length ? '' : ' disabled'}>Export</button><button id="import">Import</button><input type="file" id="file" accept="application/json,.json" hidden>${log.length ? '<button id="clear">Clear history</button>' : ''}</div>`;
   const c = document.getElementById('clear');
   if (c) c.onclick = async () => { if (confirm(`Delete all ${log.length} attempts${user ? ' from your account' : ''}? This cannot be undone.`)) { await clearLog(); render(); } };
+  document.getElementById('export').onclick = exportLog;
+  const file = document.getElementById('file');
+  document.getElementById('import').onclick = () => file.click();
+  file.onchange = () => file.files[0] && importLog(file.files[0]);
+  app.querySelectorAll('[data-topic]').forEach(b => { b.onclick = () => { if (PRIVATE.some(t => t.topic === b.dataset.topic)) { location.hash = '#/prep'; return; } Object.assign(filters, { q: '', diff: '', status: '', topic: b.dataset.topic }); location.hash = '#/'; }; });
+  if (document.getElementById('pace')) drawPace();
+}
+
+// Strengths and gaps by topic, weakest first.
+function topicsHtml() {
+  const rows = Ergo.profile(LOG, pool());
+  if (!rows.length) return '';
+  const pace = x => (x == null ? '—' : `${x.toFixed(2)}×`);
+  const weak = rows[0], strong = rows[rows.length - 1];
+  return `<h2>By topic</h2>
+    ${rows.length > 1 ? `<p class="small" style="margin:0 0 10px">Weakest: <b>${esc(weak.topic)}</b> (${Math.round(100 * weak.acc)}% correct). Strongest: <b>${esc(strong.topic)}</b> (${Math.round(100 * strong.acc)}%).</p>` : ''}
+    <div class="scroll"><table class="log topics"><thead><tr><th>Topic</th><th class="hide-sm">Attempts</th><th>Correct</th><th title="Median time taken ÷ target time, on correct answers. Below 1 is faster than target.">Pace</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r.topic)}</td><td class="hide-sm">${r.attempts}</td><td>${Math.round(100 * r.acc)}%</td><td>${pace(r.pace)}</td><td><button class="linkbtn small" data-topic="${esc(r.topic)}">Practise</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="muted small" style="margin:6px 0 0">Pace = median time ÷ target time on correct answers. 1.00× is on target; lower is faster.</p>`;
+}
+
+// Weekly pace: one line, one axis, dashed reference at 1.0 (on target). Needs two weeks with a correct answer.
+let PACE = [];
+function paceHtml() {
+  PACE = Ergo.weekly(LOG, pool()).filter(w => w.pace != null);
+  if (PACE.length < 2) return `<h2>Pace by week</h2><p class="muted small" style="margin:0">The chart appears once you have correct answers in two different weeks.</p>`;
+  const wk = d => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return `<h2>Pace by week</h2>
+    <div class="chart" id="pace"><div class="tip" id="tip" hidden></div></div>
+    <details><summary>Show as table</summary><div class="scroll"><table class="log topics"><thead><tr><th>Week of</th><th>Attempts</th><th>Correct</th><th>Pace</th></tr></thead><tbody>
+      ${PACE.map(w => `<tr><td>${wk(w.week)}</td><td>${w.attempts}</td><td>${Math.round(100 * w.acc)}%</td><td>${w.pace.toFixed(2)}×</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+function drawPace() {
+  const box = document.getElementById('pace'), tip = document.getElementById('tip');
+  // Drawn at the container's real width so text stays 12px on phones instead of shrinking with the SVG.
+  const W = Math.max(300, Math.round(box.clientWidth || 760)), H = 220, L = 44, R = 12, T = 12, B = 28;
+  const max = Math.max(1.5, ...PACE.map(w => w.pace)) * 1.08, step = max > 3 ? 1 : 0.5;
+  const x = i => L + (PACE.length === 1 ? 0 : (i * (W - L - R)) / (PACE.length - 1)), y = v => T + (1 - v / max) * (H - T - B);
+  const ticks = []; for (let v = 0; v <= max; v += step) ticks.push(v);
+  const every = Math.ceil(PACE.length / Math.max(2, Math.floor((W - L - R) / 70)));
+  const wk = d => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  box.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="Pace by week, ${PACE.length} weeks, from ${PACE[0].pace.toFixed(2)} to ${PACE[PACE.length - 1].pace.toFixed(2)} times target. Use the arrow keys to read each week.">
+    ${ticks.map(v => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(1)}×</text>`).join('')}
+    <line class="ref" x1="${L}" x2="${W - R}" y1="${y(1)}" y2="${y(1)}"/><text class="ax" x="${W - R}" y="${y(1) - 6}" text-anchor="end">on target</text>
+    ${PACE.map((w, i) => (i % every && i !== PACE.length - 1 ? '' : `<text class="ax" x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === PACE.length - 1 ? 'end' : 'middle'}">${wk(w.week)}</text>`)).join('')}
+    <polyline class="ln" points="${PACE.map((w, i) => `${x(i)},${y(w.pace)}`).join(' ')}"/>
+    <line class="xh" id="xh" y1="${T}" y2="${H - B}" visibility="hidden"/>
+    ${PACE.map((w, i) => `<circle class="pt" cx="${x(i)}" cy="${y(w.pace)}" r="4"/>`).join('')}
+    <rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent" id="hit"/>
+  </svg>`);
+  const svg = box.querySelector('svg'), xh = document.getElementById('xh');
+  const show = i => {
+    const w = PACE[i], s = svg.getBoundingClientRect().width / W;
+    xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
+    tip.innerHTML = `Week of ${wk(w.week)}<br>Pace <b>${w.pace.toFixed(2)}×</b> target<br>${Math.round(100 * w.acc)}% correct · ${w.attempts} attempt${w.attempts === 1 ? '' : 's'}`;
+    tip.hidden = false;
+    const px = x(i) * s, tw = tip.offsetWidth;
+    tip.style.left = `${Math.min(Math.max(0, px + 12 + tw > box.clientWidth ? px - tw - 12 : px + 12), box.clientWidth - tw)}px`;
+  };
+  const hide = () => { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); };
+  let cur = PACE.length - 1;
+  const nearest = ev => { const r = svg.getBoundingClientRect(), vx = ((ev.clientX - r.left) / r.width) * W; let b = 0; PACE.forEach((_, i) => { if (Math.abs(x(i) - vx) < Math.abs(x(b) - vx)) b = i; }); return b; };
+  svg.addEventListener('pointermove', ev => { cur = nearest(ev); show(cur); });
+  svg.addEventListener('pointerleave', hide);
+  svg.addEventListener('focus', () => show(cur)); svg.addEventListener('blur', hide);
+  svg.addEventListener('keydown', ev => { if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); cur = Math.max(0, Math.min(PACE.length - 1, cur + (ev.key === 'ArrowRight' ? 1 : -1))); show(cur); } });
+}
+
+function exportLog() {
+  const blob = new Blob([JSON.stringify({ app: 'ergo', version: 1, exported: new Date().toISOString(), attempts: LOG }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `ergo-progress-${today()}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function importLog(f) {
+  let data;
+  try { data = JSON.parse(await f.text()); } catch { return toast('That file is not valid JSON.'); }
+  const list = Array.isArray(data) ? data : data && data.attempts;
+  if (!Array.isArray(list)) return toast('No attempts found in that file.');
+  const added = Ergo.mergeLog(LOG, list).map(e => ({ ...e, id: e.id || uuid() }));
+  if (!added.length) return toast(`Nothing new to import (${list.length} attempt${list.length === 1 ? '' : 's'} already here or not readable).`);
+  if (user) {
+    const { error } = await db.from('attempts').upsert(added.map(toRow));
+    if (error) return toast('Could not save the imported attempts to your account. Nothing was changed.');
+    LOG = LOG.concat(added).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  } else {
+    LOG = LOG.concat(added).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    local.write(LOG);
+  }
+  toast(`Imported ${added.length} attempt${added.length === 1 ? '' : 's'}.`);
+  render();
 }
 
 function privacyView() {
@@ -433,6 +753,7 @@ function privacyView() {
       <ul><li>Your email, and your attempts (answers, time taken, reasoning), are stored in Supabase so you can use any device.</li>
         <li>Row-level security means only you can read or change your attempts.</li>
         <li>After you answer the daily problem you see totals for it: how many people tried, the share right first time and the median time. These are counts only, from signed-in players. Nobody sees your name, answer or reasoning.</li>
+        <li>An account can also have private problems that only it can read, also protected by row-level security. They appear under Prep, and only while you are signed in to that account.</li>
         <li>Clear history on the Progress page deletes your attempts. To delete your account too, open an issue on the <a href="https://github.com/tayibs1/ergo/issues">GitHub repo</a>.</li></ul>
       <h2>Visit counts</h2>
       <ul><li>${CFG.goatcounter ? 'Ergo uses <a href="https://www.goatcounter.com">GoatCounter</a>' : 'Ergo may use <a href="https://www.goatcounter.com">GoatCounter</a>'} to count page views and which sites send visitors. It uses no cookies and stores no personal data. Problem links are counted without their random seed.</li></ul>
@@ -562,13 +883,13 @@ async function start() {
         const next = session?.user || null;
         if ((next && next.id) === (user && user.id)) return;
         user = next;
-        await loadLog();
+        await loadLog(); await loadPrivate();
         if (location.hash.startsWith('#/account') && user) location.hash = '#/';
         else render();
       });
     } catch { toast('Accounts are unavailable right now. Your progress is saved in this browser.'); db = null; user = null; ACCOUNTS = false; }
   }
-  await loadLog();
+  await loadLog(); await loadPrivate();
   if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + (recovery && !linkError ? '#/reset' : '#/'));
   if (linkError) toast(decodeURIComponent(linkError.replace(/\+/g, ' ')) + '. Request a new link from the sign-in page.');
   addEventListener('hashchange', render);
